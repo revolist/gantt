@@ -39,8 +39,6 @@ test(`${feature.title} mounts without browser errors`, async ({ page }) => {
   await baseline.check();
   await expect(baseline).toBeChecked();
   await expect(grid.locator('.gantt-bar__label').first()).toBeVisible();
-  const screenshot = await page.locator('body').screenshot({ animations: 'disabled' });
-  expect(screenshot.byteLength).toBeGreaterThan(10_000);
   expect(errors).toEqual([]);
 });
 

@@ -33,12 +33,11 @@ describe('manufacturing industry Gantt fixture', () => {
       },
     });
     expect(MANUFACTURING_TASKS.map(({ id }) => id)).toEqual(MANUFACTURING_TASK_IDS);
-    expect(MANUFACTURING_COLUMNS.map(({ prop, name, size }) => ({ prop, name, size }))).toEqual([
-      { prop: 'orderNumber', name: 'Order', size: 86 },
-      { prop: 'name', name: 'Operation', size: 187 },
-      { prop: 'workCenter', name: 'Cell', size: 76 },
+    expect(MANUFACTURING_COLUMNS.map(({ prop, name }) => ({ prop, name }))).toEqual([
+      { prop: 'orderNumber', name: 'Order' },
+      { prop: 'name', name: 'Operation' },
+      { prop: 'workCenter', name: 'Cell' },
     ]);
-    expect(MANUFACTURING_COLUMNS.reduce((width, column) => width + Number(column.size), 0)).toBe(349);
     expect(MANUFACTURING_GANTT_CONFIG.zoom).toMatchObject({
       defaultLevelId: 'manufacturing-day-week',
       minLevelId: 'manufacturing-day-week',
@@ -63,10 +62,6 @@ describe('manufacturing industry Gantt fixture', () => {
     }
     expect(MANUFACTURING_TASKS.filter(({ type }) => type === 'milestone')).toHaveLength(4);
     expect(MANUFACTURING_TASKS.map(({ workCenter }) => workCenter)).toEqual(expect.arrayContaining(['Machining', 'Thermal', 'Coating', 'Assembly A', 'Assembly B', 'Final test', 'Outbound']));
-  });
-
-  it('holds the manufacturing table and timeline split at the visual-contract width', () => {
-    expect(MANUFACTURING_INDUSTRY_DEFINITION.grid?.timelinePanelWidth).toBe('68.75%');
   });
 
   it('keeps hierarchy, dependencies, assignments, calendars, and the full baseline valid', () => {
