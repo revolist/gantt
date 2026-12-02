@@ -331,9 +331,6 @@
     --revo-grid-row-headers-color: #27364a;
     --revo-grid-selection-border: #f5a800;
     --revo-grid-selection-bg: rgba(245, 168, 0, 0.035);
-    --revo-grid-font-family:
-      Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI',
-      sans-serif;
     --revo-grid-font-size: 11.5px;
     --revo-grid-header-height: 32px;
     --revo-grid-header-font-size: 11px;
@@ -374,13 +371,7 @@
 
     border-top: 1px solid #d6dde4;
     background: #fff;
-    font-family:
-      Inter,
-      ui-sans-serif,
-      -apple-system,
-      BlinkMacSystemFont,
-      'Segoe UI',
-      sans-serif;
+    font-family: inherit;
     font-variant-numeric: tabular-nums;
   }
 

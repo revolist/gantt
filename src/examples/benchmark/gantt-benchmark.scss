@@ -13,7 +13,7 @@
   background:
     radial-gradient(circle at 85% 0%, rgb(37 99 235 / 14%), transparent 30%),
     var(--color-background, #f6f8fc);
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-family: inherit;
 }
 .gantt-benchmark__header {
   display: flex;
