@@ -41,13 +41,11 @@ export function mountShowcaseToolbar(
 ): () => void {
   defineGanttToolbar(host, {
     grid,
-    columns: SHOWCASE_COLUMN_OPTIONS.map(
-      ({ prop, label, defaultVisible }) => ({
-        prop,
-        label,
-        visible: defaultVisible,
-      }),
-    ),
+    columns: SHOWCASE_COLUMN_OPTIONS.map(({ prop, label, defaultVisible }) => ({
+      prop,
+      label,
+      visible: defaultVisible,
+    })),
     controls: { baseline: true },
   });
   return () => destroyGanttToolbar(host);

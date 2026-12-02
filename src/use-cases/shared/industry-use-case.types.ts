@@ -1,5 +1,14 @@
 import type { ColumnRegular } from '@revolist/revogrid';
-import type { AssignmentEntity, BaselineSnapshot, CalendarEntity, DependencyEntity, GanttPluginConfig, GanttTaskBarColorHook, GanttTaskSourceRow, ResourceEntity } from '@revolist/gantt';
+import type {
+  AssignmentEntity,
+  BaselineSnapshot,
+  CalendarEntity,
+  DependencyEntity,
+  GanttPluginConfig,
+  GanttTaskBarColorHook,
+  GanttTaskSourceRow,
+  ResourceEntity,
+} from '@revolist/gantt';
 
 export interface IndustryMetric {
   readonly label: string;
@@ -23,7 +32,9 @@ export interface IndustryGridPresentation {
   readonly timelinePanelWidth?: number | string;
 }
 
-export interface IndustryGanttDefinition<TTask extends GanttTaskSourceRow = GanttTaskSourceRow> {
+export interface IndustryGanttDefinition<
+  TTask extends GanttTaskSourceRow = GanttTaskSourceRow,
+> {
   readonly id: string;
   readonly productLabel: string;
   readonly title: string;
@@ -45,10 +56,25 @@ export interface IndustryGanttDefinition<TTask extends GanttTaskSourceRow = Gant
   readonly taskBarColorHook?: GanttTaskBarColorHook;
 }
 
-export function createIndustryGanttConfig(definition: IndustryGanttDefinition, showBaseline: boolean, showCriticalPath: boolean): GanttPluginConfig {
-  return { ...definition.gantt, visuals: { ...definition.gantt.visuals, showBaseline, showCriticalPath, taskBarColorHook: definition.taskBarColorHook } };
+export function createIndustryGanttConfig(
+  definition: IndustryGanttDefinition,
+  showBaseline: boolean,
+  showCriticalPath: boolean,
+): GanttPluginConfig {
+  return {
+    ...definition.gantt,
+    visuals: {
+      ...definition.gantt.visuals,
+      showBaseline,
+      showCriticalPath,
+      taskBarColorHook: definition.taskBarColorHook,
+    },
+  };
 }
 
-export function resolveIndustryWorkflowStatus(row: { readonly workflowStatus?: string; readonly workflowStatusKey?: string }): string | undefined {
+export function resolveIndustryWorkflowStatus(row: {
+  readonly workflowStatus?: string;
+  readonly workflowStatusKey?: string;
+}): string | undefined {
   return row.workflowStatusKey ?? row.workflowStatus;
 }

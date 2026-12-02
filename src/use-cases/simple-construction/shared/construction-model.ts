@@ -3,7 +3,11 @@ import lookAheadCsv from '../csv/lookahead.csv?raw';
 import resourcesCsv from '../csv/resources.csv?raw';
 import tasksCsv from '../csv/tasks.csv?raw';
 import { parseCsv, type CsvRow } from './csv';
-import type { ConstructionDepartment, ConstructionTask, ProjectEntity } from './construction-types';
+import type {
+  ConstructionDepartment,
+  ConstructionTask,
+  ProjectEntity,
+} from './construction-types';
 
 const departmentLabels: Record<ConstructionDepartment, string> = {
   projects: 'Project',
@@ -19,20 +23,32 @@ const sourceLookAhead = parseCsv(lookAheadCsv);
 const sourceDependencies = parseCsv(dependenciesCsv);
 
 const toNumber = (value: string | undefined) => Number(value || 0);
-const taskId = (projectRef: string, legacyId: string) => `task:${projectRef}:${legacyId}`;
+const taskId = (projectRef: string, legacyId: string) =>
+  `task:${projectRef}:${legacyId}`;
 const projectId = (projectRef: string) => `project:${projectRef}`;
-const resourceId = (name: string) => `resource:${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+const resourceId = (name: string) =>
+  `resource:${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 
 function normalizeDepartment(value: string): ConstructionDepartment {
   if (value === 'construction') return 'installation';
-  if (value === 'fabrication' || value === 'procurement' || value === 'external') return value;
+  if (
+    value === 'fabrication' ||
+    value === 'procurement' ||
+    value === 'external'
+  )
+    return value;
   return 'projects';
 }
 
 function workflowStatus(sourceStatus: string, percentDone: number) {
   if (percentDone >= 100) return 'done';
   if (sourceStatus === 'open') return 'blocked';
-  if (sourceStatus === 'in_progress' || sourceStatus === 'confirmed' || percentDone > 0) return 'in-progress';
+  if (
+    sourceStatus === 'in_progress' ||
+    sourceStatus === 'confirmed' ||
+    percentDone > 0
+  )
+    return 'in-progress';
   return 'not-started';
 }
 
@@ -40,24 +56,31 @@ function resourceNameFromLookAhead(name: string) {
   return name === 'Hired EWP' ? 'Hired EWP - scissor lift' : name;
 }
 
-function calendarIdForResource(resourceName: string | undefined, fallback: string) {
-  const resource = resourceByName.get(resourceNameFromLookAhead(resourceName || ''));
+function calendarIdForResource(
+  resourceName: string | undefined,
+  fallback: string,
+) {
+  const resource = resourceByName.get(
+    resourceNameFromLookAhead(resourceName || ''),
+  );
   return resource?.calendarId || `cal-${fallback}`;
 }
 
 const projectSource = sourceTasks.filter(({ type }) => type === 'project');
 const projectLegacyIds = new Set(projectSource.map(({ id }) => id));
 
-export const constructionProjects: ProjectEntity[] = projectSource.map((row) => ({
-  id: projectId(row.project_ref),
-  projectRef: row.project_ref,
-  legacyTaskId: row.id,
-  name: row.name,
-  startDate: row.start,
-  endDate: row.finish,
-  percentDone: toNumber(row.percent_complete),
-  notes: row.notes,
-}));
+export const constructionProjects: ProjectEntity[] = projectSource.map(
+  (row) => ({
+    id: projectId(row.project_ref),
+    projectRef: row.project_ref,
+    legacyTaskId: row.id,
+    name: row.name,
+    startDate: row.start,
+    endDate: row.finish,
+    percentDone: toNumber(row.percent_complete),
+    notes: row.notes,
+  }),
+);
 
 export function projectRow(project: ProjectEntity): ConstructionTask {
   const projectStatus = workflowStatus('', project.percentDone);
@@ -95,7 +118,9 @@ export const constructionResources = sourceResources.map((row) => ({
   notes: row.notes,
 }));
 
-const resourceByName = new Map(constructionResources.map((resource) => [resource.name, resource]));
+const resourceByName = new Map(
+  constructionResources.map((resource) => [resource.name, resource]),
+);
 
 function createMasterTask(row: CsvRow): ConstructionTask {
   const department = normalizeDepartment(row.department);
@@ -114,7 +139,12 @@ function createMasterTask(row: CsvRow): ConstructionTask {
     entityKind: 'task',
     source: 'master',
     name: row.name,
-    type: row.type === 'phase' ? 'summary' : row.type === 'milestone' ? 'milestone' : 'task',
+    type:
+      row.type === 'phase'
+        ? 'summary'
+        : row.type === 'milestone'
+          ? 'milestone'
+          : 'task',
     startDate: row.start,
     endDate: row.finish,
     percentDone,
@@ -131,7 +161,9 @@ function createMasterTask(row: CsvRow): ConstructionTask {
 const masterTasks = sourceTasks
   .filter(({ type }) => type !== 'project')
   .map(createMasterTask);
-const masterByLegacyId = new Map(masterTasks.map((task) => [`${task.projectRef}:${task.legacyTaskId}`, task]));
+const masterByLegacyId = new Map(
+  masterTasks.map((task) => [`${task.projectRef}:${task.legacyTaskId}`, task]),
+);
 
 function createConstraintsSummary(row: CsvRow): ConstructionTask {
   return {
@@ -153,8 +185,13 @@ function createConstraintsSummary(row: CsvRow): ConstructionTask {
   };
 }
 
-function createLookAheadTask(row: CsvRow, parentId: string, hasMasterTask: boolean): ConstructionTask {
-  const department: ConstructionDepartment = row.crew_or_party === 'Workshop Crew' ? 'fabrication' : 'installation';
+function createLookAheadTask(
+  row: CsvRow,
+  parentId: string,
+  hasMasterTask: boolean,
+): ConstructionTask {
+  const department: ConstructionDepartment =
+    row.crew_or_party === 'Workshop Crew' ? 'fabrication' : 'installation';
   const percentDone = row.status === 'in_progress' ? 45 : 0;
 
   return {
@@ -165,7 +202,10 @@ function createLookAheadTask(row: CsvRow, parentId: string, hasMasterTask: boole
     entityKind: hasMasterTask ? 'execution' : 'context',
     source: 'lookahead',
     name: row.name,
-    type: row.activity_type === 'delivery' || row.activity_type === 'inspection' ? 'milestone' : 'task',
+    type:
+      row.activity_type === 'delivery' || row.activity_type === 'inspection'
+        ? 'milestone'
+        : 'task',
     startDate: row.start,
     endDate: row.finish,
     percentDone,
@@ -182,7 +222,9 @@ function createLookAheadTask(row: CsvRow, parentId: string, hasMasterTask: boole
 
 function createLookAheadTasks() {
   const tasks: ConstructionTask[] = [];
-  const projectRefs = new Set(constructionProjects.map(({ projectRef }) => projectRef));
+  const projectRefs = new Set(
+    constructionProjects.map(({ projectRef }) => projectRef),
+  );
   const constraintsByProject = new Map<string, string>();
 
   for (const row of sourceLookAhead) {
@@ -213,16 +255,20 @@ function createLookAheadTasks() {
 export const constructionTasks = [...masterTasks, ...createLookAheadTasks()];
 
 export const constructionAssignments = constructionTasks.flatMap((task) => {
-  const resource = resourceByName.get(resourceNameFromLookAhead(task.resourceName || ''));
+  const resource = resourceByName.get(
+    resourceNameFromLookAhead(task.resourceName || ''),
+  );
   if (!resource) return [];
 
-  return [{
-    id: `assignment:${task.id}:${resource.id}`,
-    taskId: task.id,
-    resourceId: resource.id,
-    allocationUnits: 100,
-    responsibility: 'assigned',
-  }];
+  return [
+    {
+      id: `assignment:${task.id}:${resource.id}`,
+      taskId: task.id,
+      resourceId: resource.id,
+      allocationUnits: 100,
+      responsibility: 'assigned',
+    },
+  ];
 });
 
 const sourceTaskById = new Map(sourceTasks.map((task) => [task.id, task]));
@@ -232,21 +278,59 @@ export const constructionDependencies = sourceDependencies.flatMap((row) => {
   const successor = sourceTaskById.get(row.successor_id);
   if (!predecessor || !successor) return [];
 
-  return [{
-    id: `dependency:${row.id}`,
-    predecessorTaskId: taskId(predecessor.project_ref, row.predecessor_id),
-    successorTaskId: taskId(successor.project_ref, row.successor_id),
-    type: row.type === 'SS' ? 'start-to-start' : 'finish-to-start',
-    lagDays: toNumber(row.lag_days),
-    notes: row.notes,
-  }];
+  return [
+    {
+      id: `dependency:${row.id}`,
+      predecessorTaskId: taskId(predecessor.project_ref, row.predecessor_id),
+      successorTaskId: taskId(successor.project_ref, row.successor_id),
+      type: row.type === 'SS' ? 'start-to-start' : 'finish-to-start',
+      lagDays: toNumber(row.lag_days),
+      notes: row.notes,
+    },
+  ];
 });
 
 export const constructionCalendars = [
-  { id: 'cal-office_mon_fri', name: 'Office Mon–Fri', workingDays: [1, 2, 3, 4, 5], holidays: [], hoursPerDay: 8 },
-  { id: 'cal-workshop_mon_fri', name: 'Workshop Mon–Fri', workingDays: [1, 2, 3, 4, 5], holidays: [], hoursPerDay: 8 },
-  { id: 'cal-site_mon_fri', name: 'Site Mon–Fri', workingDays: [1, 2, 3, 4, 5], holidays: [], hoursPerDay: 8 },
-  { id: 'cal-site_mon_sat', name: 'Site Mon–Sat', workingDays: [1, 2, 3, 4, 5, 6], holidays: [], hoursPerDay: 10 },
-  { id: 'cal-supplier_lead_time', name: 'Supplier lead time', workingDays: [1, 2, 3, 4, 5], holidays: [], hoursPerDay: 8 },
-  { id: 'cal-builder_programme', name: 'Builder programme', workingDays: [1, 2, 3, 4, 5], holidays: [], hoursPerDay: 8 },
+  {
+    id: 'cal-office_mon_fri',
+    name: 'Office Mon–Fri',
+    workingDays: [1, 2, 3, 4, 5],
+    holidays: [],
+    hoursPerDay: 8,
+  },
+  {
+    id: 'cal-workshop_mon_fri',
+    name: 'Workshop Mon–Fri',
+    workingDays: [1, 2, 3, 4, 5],
+    holidays: [],
+    hoursPerDay: 8,
+  },
+  {
+    id: 'cal-site_mon_fri',
+    name: 'Site Mon–Fri',
+    workingDays: [1, 2, 3, 4, 5],
+    holidays: [],
+    hoursPerDay: 8,
+  },
+  {
+    id: 'cal-site_mon_sat',
+    name: 'Site Mon–Sat',
+    workingDays: [1, 2, 3, 4, 5, 6],
+    holidays: [],
+    hoursPerDay: 10,
+  },
+  {
+    id: 'cal-supplier_lead_time',
+    name: 'Supplier lead time',
+    workingDays: [1, 2, 3, 4, 5],
+    holidays: [],
+    hoursPerDay: 8,
+  },
+  {
+    id: 'cal-builder_programme',
+    name: 'Builder programme',
+    workingDays: [1, 2, 3, 4, 5],
+    holidays: [],
+    hoursPerDay: 8,
+  },
 ];

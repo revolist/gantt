@@ -1,4 +1,7 @@
-import type { ColumnFilterConfig, HTMLRevoGridElement } from '@revolist/revogrid';
+import type {
+  ColumnFilterConfig,
+  HTMLRevoGridElement,
+} from '@revolist/revogrid';
 import type { ConstructionTask } from './construction-types';
 
 /**
@@ -11,10 +14,16 @@ export function projectKeepOnlyFilter(
   rows: ConstructionTask[],
   rootId: string | null,
 ): ColumnFilterConfig {
-  const projectRef = rootId ? rows.find((row) => row.id === rootId)?.projectRef : '';
+  const projectRef = rootId
+    ? rows.find((row) => row.id === rootId)?.projectRef
+    : '';
   return {
     multiFilterItems: projectRef
-      ? { projectRef: [{ id: 1, type: 'eq', value: projectRef, relation: 'and' }] }
+      ? {
+          projectRef: [
+            { id: 1, type: 'eq', value: projectRef, relation: 'and' },
+          ],
+        }
       : {},
   };
 }
@@ -26,8 +35,18 @@ export async function applyProjectKeepOnlyFilter(
   rootId: string | null,
 ): Promise<void> {
   if (!grid) return;
-  const filter = (await grid.getPlugins()).find((plugin): plugin is {
-    onFilterChange(items: NonNullable<ColumnFilterConfig['multiFilterItems']>): Promise<void>;
-  } => typeof (plugin as { onFilterChange?: unknown }).onFilterChange === 'function');
-  await filter?.onFilterChange(projectKeepOnlyFilter(rows, rootId).multiFilterItems ?? {});
+  const filter = (await grid.getPlugins()).find(
+    (
+      plugin,
+    ): plugin is {
+      onFilterChange(
+        items: NonNullable<ColumnFilterConfig['multiFilterItems']>,
+      ): Promise<void>;
+    } =>
+      typeof (plugin as { onFilterChange?: unknown }).onFilterChange ===
+      'function',
+  );
+  await filter?.onFilterChange(
+    projectKeepOnlyFilter(rows, rootId).multiFilterItems ?? {},
+  );
 }

@@ -22,7 +22,10 @@ import {
 const overlaps = (firstId: string, secondId: string): boolean => {
   const first = RESOURCE_PLANNING_TASKS.find(({ id }) => id === firstId)!;
   const second = RESOURCE_PLANNING_TASKS.find(({ id }) => id === secondId)!;
-  return first.startDate <= (second.endDate ?? second.startDate) && second.startDate <= (first.endDate ?? first.startDate);
+  return (
+    first.startDate <= (second.endDate ?? second.startDate) &&
+    second.startDate <= (first.endDate ?? first.startDate)
+  );
 };
 
 const projectResourceRows = (): readonly GanttGridRow[] => {
@@ -52,23 +55,35 @@ const projectResourceRows = (): readonly GanttGridRow[] => {
 
 describe('resource-planning industry Gantt fixture', () => {
   it('models a stable cross-project portfolio with complete capacity context', () => {
-    expect(RESOURCE_PLANNING_TASKS.map(({ id }) => id)).toEqual(RESOURCE_PLANNING_TASK_IDS);
-    expect(new Set(RESOURCE_PLANNING_TASK_IDS).size).toBe(RESOURCE_PLANNING_TASK_IDS.length);
+    expect(RESOURCE_PLANNING_TASKS.map(({ id }) => id)).toEqual(
+      RESOURCE_PLANNING_TASK_IDS,
+    );
+    expect(new Set(RESOURCE_PLANNING_TASK_IDS).size).toBe(
+      RESOURCE_PLANNING_TASK_IDS.length,
+    );
     expect(RESOURCE_PLANNING_TASKS).toHaveLength(22);
     for (const task of RESOURCE_PLANNING_TASKS) {
-      expect(task).toEqual(expect.objectContaining({
-        name: expect.any(String),
-        projectCode: expect.any(String),
-        team: expect.any(String),
-        role: expect.any(String),
-        owner: expect.any(String),
-        allocation: expect.any(String),
-        statusLabel: expect.any(String),
-        startDate: expect.stringMatching(/^2026-(08|09|10)-/),
-      }));
+      expect(task).toEqual(
+        expect.objectContaining({
+          name: expect.any(String),
+          projectCode: expect.any(String),
+          team: expect.any(String),
+          role: expect.any(String),
+          owner: expect.any(String),
+          allocation: expect.any(String),
+          statusLabel: expect.any(String),
+          startDate: expect.stringMatching(/^2026-(08|09|10)-/),
+        }),
+      );
     }
-    expect(RESOURCE_PLANNING_TASKS.filter(({ type }) => type === 'milestone')).toHaveLength(4);
-    expect(RESOURCE_PLANNING_TASKS.map(({ projectCode }) => projectCode)).toEqual(expect.arrayContaining(['ATL-2608', 'NST-2611', 'OPS-2609', 'PORT-Q4']));
+    expect(
+      RESOURCE_PLANNING_TASKS.filter(({ type }) => type === 'milestone'),
+    ).toHaveLength(4);
+    expect(
+      RESOURCE_PLANNING_TASKS.map(({ projectCode }) => projectCode),
+    ).toEqual(
+      expect.arrayContaining(['ATL-2608', 'NST-2611', 'OPS-2609', 'PORT-Q4']),
+    );
   });
 
   it('keeps hierarchy, dependencies, assignments, calendars, and the full baseline valid', () => {
@@ -89,7 +104,9 @@ describe('resource-planning industry Gantt fixture', () => {
       expect(tasks.has(assignment.taskId)).toBe(true);
       expect(resources.has(assignment.resourceId)).toBe(true);
     }
-    expect(new Set(RESOURCE_PLANNING_BASELINES[0].tasks.map(({ taskId }) => taskId))).toEqual(tasks);
+    expect(
+      new Set(RESOURCE_PLANNING_BASELINES[0].tasks.map(({ taskId }) => taskId)),
+    ).toEqual(tasks);
     expect(RESOURCE_PLANNING_INDUSTRY_DEFINITION.gantt).toMatchObject({
       id: 'resource-portfolio-q4-2026',
       scheduling: { resourceLeveling: 'warn' },
@@ -99,14 +116,44 @@ describe('resource-planning industry Gantt fixture', () => {
         capacityDisplay: 'line',
         overAllocationDisplay: 'highlight',
       },
-      visuals: { showDependencies: true, baselineId: 'resource-approved-q4-capacity', showCriticalPath: true },
+      visuals: {
+        showDependencies: true,
+        baselineId: 'resource-approved-q4-capacity',
+        showCriticalPath: true,
+      },
     });
-    expect(RESOURCE_PLANNING_INDUSTRY_DEFINITION.grid).toEqual({ theme: 'adaptiveMaterial', rowSize: 40, rowHeaders: false, cellBorders: false, timelinePanelWidth: '66.7%' });
-    expect(RESOURCE_PLANNING_INDUSTRY_DEFINITION.columns.map(({ name }) => name)).toEqual(['Resource', 'Role', 'Cap.', 'Peak']);
-    expect(RESOURCE_PLANNING_INDUSTRY_DEFINITION.columns.map(({ prop }) => prop)).toEqual(['name', 'resourceRole', 'resourceCapacity', 'resourceLoadSummary']);
-    expect(RESOURCE_PLANNING_INDUSTRY_DEFINITION.columns.map(({ size }) => size)).toEqual([162, 106, 62, 54]);
-    expect(RESOURCE_PLANNING_INDUSTRY_DEFINITION.columns.reduce((total, column) => total + Number(column.size), 0)).toBe(384);
-    expect(RESOURCE_PLANNING_INDUSTRY_DEFINITION.columns.every(({ sortable, filter }) => sortable === false && filter === false)).toBe(true);
+    expect(RESOURCE_PLANNING_INDUSTRY_DEFINITION.grid).toEqual({
+      theme: 'adaptiveMaterial',
+      rowSize: 40,
+      rowHeaders: false,
+      cellBorders: false,
+      timelinePanelWidth: '66.7%',
+    });
+    expect(
+      RESOURCE_PLANNING_INDUSTRY_DEFINITION.columns.map(({ name }) => name),
+    ).toEqual(['Resource', 'Role', 'Cap.', 'Peak']);
+    expect(
+      RESOURCE_PLANNING_INDUSTRY_DEFINITION.columns.map(({ prop }) => prop),
+    ).toEqual([
+      'name',
+      'resourceRole',
+      'resourceCapacity',
+      'resourceLoadSummary',
+    ]);
+    expect(
+      RESOURCE_PLANNING_INDUSTRY_DEFINITION.columns.map(({ size }) => size),
+    ).toEqual([162, 106, 62, 54]);
+    expect(
+      RESOURCE_PLANNING_INDUSTRY_DEFINITION.columns.reduce(
+        (total, column) => total + Number(column.size),
+        0,
+      ),
+    ).toBe(384);
+    expect(
+      RESOURCE_PLANNING_INDUSTRY_DEFINITION.columns.every(
+        ({ sortable, filter }) => sortable === false && filter === false,
+      ),
+    ).toBe(true);
   });
 
   it('projects native weekly resource rows with the intended visible overload peaks', () => {
@@ -126,9 +173,15 @@ describe('resource-planning industry Gantt fixture', () => {
         maxAllocatedUnits: 150,
       },
     });
-    expect(amina?.resourcePlanning?.segments).toEqual(expect.arrayContaining([
-      expect.objectContaining({ allocatedUnits: 150, capacityUnits: 100, isOverallocated: true }),
-    ]));
+    expect(amina?.resourcePlanning?.segments).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          allocatedUnits: 150,
+          capacityUnits: 100,
+          isOverallocated: true,
+        }),
+      ]),
+    );
 
     const lab = rows.find(({ name }) => name === 'Test Lab A');
     expect(lab).toMatchObject({
@@ -137,13 +190,21 @@ describe('resource-planning industry Gantt fixture', () => {
       resourceLoadSummary: '175% max',
       resourcePlanning: { maxAllocatedUnits: 175 },
     });
-    expect(lab?.resourcePlanning?.segments).toEqual(expect.arrayContaining([
-      expect.objectContaining({ allocatedUnits: 175, capacityUnits: 100, isOverallocated: true }),
-    ]));
+    expect(lab?.resourcePlanning?.segments).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          allocatedUnits: 175,
+          capacityUnits: 100,
+          isOverallocated: true,
+        }),
+      ]),
+    );
   });
 
   it('represents shared-person and shared-lab conflicts in dates and assignment units', () => {
-    const architectReview = RESOURCE_PLANNING_TASKS.find(({ id }) => id === 'solution-architect-overlap-review')!;
+    const architectReview = RESOURCE_PLANNING_TASKS.find(
+      ({ id }) => id === 'solution-architect-overlap-review',
+    )!;
     expect(architectReview).toMatchObject({
       name: 'Solution architect overlap review',
       workflowStatus: 'blocked',
@@ -151,26 +212,61 @@ describe('resource-planning industry Gantt fixture', () => {
       allocation: 'Shared 150%',
       risk: expect.stringContaining('agree which sessions'),
     });
-    expect(overlaps('product-solution-blueprint', 'client-solution-design')).toBe(true);
-    const architectLoad = RESOURCE_PLANNING_ASSIGNMENTS
-      .filter(({ resourceId, taskId }) => resourceId === 'solution-architect' && ['product-solution-blueprint', 'client-solution-design'].includes(taskId))
-      .reduce((sum, { allocationUnits }) => sum + allocationUnits, 0);
+    expect(
+      overlaps('product-solution-blueprint', 'client-solution-design'),
+    ).toBe(true);
+    const architectLoad = RESOURCE_PLANNING_ASSIGNMENTS.filter(
+      ({ resourceId, taskId }) =>
+        resourceId === 'solution-architect' &&
+        ['product-solution-blueprint', 'client-solution-design'].includes(
+          taskId,
+        ),
+    ).reduce((sum, { allocationUnits }) => sum + allocationUnits, 0);
     expect(architectLoad).toBe(1.5);
 
-    expect(overlaps('product-lab-validation', 'client-lab-validation')).toBe(true);
-    const labLoad = RESOURCE_PLANNING_ASSIGNMENTS
-      .filter(({ resourceId, taskId }) => resourceId === 'test-lab-a' && ['product-lab-validation', 'client-lab-validation'].includes(taskId))
-      .reduce((sum, { allocationUnits }) => sum + allocationUnits, 0);
+    expect(overlaps('product-lab-validation', 'client-lab-validation')).toBe(
+      true,
+    );
+    const labLoad = RESOURCE_PLANNING_ASSIGNMENTS.filter(
+      ({ resourceId, taskId }) =>
+        resourceId === 'test-lab-a' &&
+        ['product-lab-validation', 'client-lab-validation'].includes(taskId),
+    ).reduce((sum, { allocationUnits }) => sum + allocationUnits, 0);
     expect(labLoad).toBe(1.75);
-    expect(RESOURCE_PLANNING_RESOURCES.find(({ id }) => id === 'test-lab-a')).toMatchObject({ allocationCapacity: 1, role: 'Shared validation facility' });
+    expect(
+      RESOURCE_PLANNING_RESOURCES.find(({ id }) => id === 'test-lab-a'),
+    ).toMatchObject({
+      allocationCapacity: 1,
+      role: 'Shared validation facility',
+    });
 
-    expect(RESOURCE_PLANNING_DEPENDENCIES).toEqual(expect.arrayContaining([
-      expect.objectContaining({ predecessorTaskId: 'solution-architect-overlap-review', successorTaskId: 'release-readiness' }),
-      expect.objectContaining({ predecessorTaskId: 'solution-architect-overlap-review', successorTaskId: 'client-data-migration' }),
-      expect.objectContaining({ predecessorTaskId: 'test-lab-booking-review', successorTaskId: 'product-lab-validation' }),
-      expect.objectContaining({ predecessorTaskId: 'test-lab-booking-review', successorTaskId: 'client-lab-validation' }),
-      expect.objectContaining({ predecessorTaskId: 'product-go-live', successorTaskId: 'portfolio-release-gate' }),
-      expect.objectContaining({ predecessorTaskId: 'client-handoff', successorTaskId: 'portfolio-release-gate' }),
-    ]));
+    expect(RESOURCE_PLANNING_DEPENDENCIES).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          predecessorTaskId: 'solution-architect-overlap-review',
+          successorTaskId: 'release-readiness',
+        }),
+        expect.objectContaining({
+          predecessorTaskId: 'solution-architect-overlap-review',
+          successorTaskId: 'client-data-migration',
+        }),
+        expect.objectContaining({
+          predecessorTaskId: 'test-lab-booking-review',
+          successorTaskId: 'product-lab-validation',
+        }),
+        expect.objectContaining({
+          predecessorTaskId: 'test-lab-booking-review',
+          successorTaskId: 'client-lab-validation',
+        }),
+        expect.objectContaining({
+          predecessorTaskId: 'product-go-live',
+          successorTaskId: 'portfolio-release-gate',
+        }),
+        expect.objectContaining({
+          predecessorTaskId: 'client-handoff',
+          successorTaskId: 'portfolio-release-gate',
+        }),
+      ]),
+    );
   });
 });

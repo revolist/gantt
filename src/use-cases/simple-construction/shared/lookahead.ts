@@ -7,7 +7,11 @@ function descendantIds(rows: ConstructionTask[], rootId: string): Set<string> {
   while (changed) {
     changed = false;
     for (const row of rows) {
-      if (row.parentId != null && ids.has(String(row.parentId)) && !ids.has(row.id)) {
+      if (
+        row.parentId != null &&
+        ids.has(String(row.parentId)) &&
+        !ids.has(row.id)
+      ) {
         ids.add(row.id);
         changed = true;
       }
@@ -30,11 +34,18 @@ export function visibleConstructionIds(
   const visible = new Set<string>();
   for (const row of rows) {
     if (!projectIds.has(row.id)) continue;
-    if (String(row.startDate) > state.endDate || String(row.endDate) < state.startDate) continue;
+    if (
+      String(row.startDate) > state.endDate ||
+      String(row.endDate) < state.startDate
+    )
+      continue;
     let current: ConstructionTask | undefined = row;
     while (current && projectIds.has(current.id)) {
       visible.add(current.id);
-      current = current.parentId == null ? undefined : byId.get(String(current.parentId));
+      current =
+        current.parentId == null
+          ? undefined
+          : byId.get(String(current.parentId));
     }
   }
   return visible;
@@ -61,7 +72,9 @@ export function constructionTrimmedRows(
   };
 
   appendChildren(null);
-  return Object.fromEntries(ordered.map((row, index) => [index, !visible.has(row.id)]));
+  return Object.fromEntries(
+    ordered.map((row, index) => [index, !visible.has(row.id)]),
+  );
 }
 
 export function constructionViewTrimmedRows(
@@ -78,8 +91,10 @@ export function lookAheadExpandedRows(
   state: SimpleConstructionState,
 ): Set<string> {
   const visible = visibleConstructionIds(rows, state);
-  const parentIds = new Set(rows
-    .filter((row) => visible.has(row.id) && row.parentId != null)
-    .map((row) => String(row.parentId)));
+  const parentIds = new Set(
+    rows
+      .filter((row) => visible.has(row.id) && row.parentId != null)
+      .map((row) => String(row.parentId)),
+  );
   return new Set([...parentIds].filter((id) => visible.has(id)));
 }

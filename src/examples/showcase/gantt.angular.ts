@@ -24,7 +24,8 @@ import { mountShowcase } from './gantt-showcase-mount';
   template: `<div #host class="gantt-showcase-host grow h-full"></div>`,
 })
 export class GanttShowcaseGridComponent implements AfterViewInit, OnDestroy {
-  @ViewChild('host', { read: ElementRef }) private hostElement?: ElementRef<HTMLElement>;
+  @ViewChild('host', { read: ElementRef })
+  private hostElement?: ElementRef<HTMLElement>;
   private disposeShowcase?: () => void;
 
   ngAfterViewInit(): void {

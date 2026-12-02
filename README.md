@@ -94,12 +94,12 @@ grid.source = [
 
 The component uses the same project model across supported frameworks.
 
-| Framework | Integration source | Start command |
-| --- | --- | --- |
-| Vanilla TypeScript | [`src/examples/showcase/gantt.ts`](./src/examples/showcase/gantt.ts) | `pnpm dev` |
-| React | [`src/examples/showcase/gantt.react.tsx`](./src/examples/showcase/gantt.react.tsx) | `pnpm dev:react` |
-| Vue 3 | [`src/examples/showcase/gantt.vue`](./src/examples/showcase/gantt.vue) | `pnpm dev:vue` |
-| Angular | [`src/examples/showcase/gantt.angular.ts`](./src/examples/showcase/gantt.angular.ts) | `pnpm dev:angular` |
+| Framework          | Integration source                                                                   | Start command      |
+| ------------------ | ------------------------------------------------------------------------------------ | ------------------ |
+| Vanilla TypeScript | [`src/examples/showcase/gantt.ts`](./src/examples/showcase/gantt.ts)                 | `pnpm dev`         |
+| React              | [`src/examples/showcase/gantt.react.tsx`](./src/examples/showcase/gantt.react.tsx)   | `pnpm dev:react`   |
+| Vue 3              | [`src/examples/showcase/gantt.vue`](./src/examples/showcase/gantt.vue)               | `pnpm dev:vue`     |
+| Angular            | [`src/examples/showcase/gantt.angular.ts`](./src/examples/showcase/gantt.angular.ts) | `pnpm dev:angular` |
 
 Build all integrations with `pnpm build:frameworks`.
 
@@ -117,12 +117,12 @@ pnpm dev
 Open [http://localhost:5173/](http://localhost:5173/). Add an `example` query
 parameter to run another Gantt scenario:
 
-| Example | Live | Local URL | Source |
-| --- | --- | --- | --- |
-| Project planning | [Open](https://gantt.rv-grid.com/) | [Default view](http://localhost:5173/) | [`src/examples/showcase/gantt.ts`](./src/examples/showcase/gantt.ts) |
-| 10,000 tasks | [Open](https://gantt.rv-grid.com/?example=big-data) | [`?example=big-data`](http://localhost:5173/?example=big-data) | [`src/examples/big-data/gantt-big-data.ts`](./src/examples/big-data/gantt-big-data.ts) |
+| Example              | Live                                                           | Local URL                                                                            | Source                                                                                                                             |
+| -------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Project planning     | [Open](https://gantt.rv-grid.com/)                             | [Default view](http://localhost:5173/)                                               | [`src/examples/showcase/gantt.ts`](./src/examples/showcase/gantt.ts)                                                               |
+| 10,000 tasks         | [Open](https://gantt.rv-grid.com/?example=big-data)            | [`?example=big-data`](http://localhost:5173/?example=big-data)                       | [`src/examples/big-data/gantt-big-data.ts`](./src/examples/big-data/gantt-big-data.ts)                                             |
 | Twenty-year timeline | [Open](https://gantt.rv-grid.com/?example=horizontal-big-data) | [`?example=horizontal-big-data`](http://localhost:5173/?example=horizontal-big-data) | [`src/examples/horizontal-big-data/gantt-horizontal-big-data.ts`](./src/examples/horizontal-big-data/gantt-horizontal-big-data.ts) |
-| Browser benchmark | [Open](https://gantt.rv-grid.com/?example=benchmark) | [`?example=benchmark`](http://localhost:5173/?example=benchmark) | [`src/examples/benchmark/gantt-benchmark.ts`](./src/examples/benchmark/gantt-benchmark.ts) |
+| Browser benchmark    | [Open](https://gantt.rv-grid.com/?example=benchmark)           | [`?example=benchmark`](http://localhost:5173/?example=benchmark)                     | [`src/examples/benchmark/gantt-benchmark.ts`](./src/examples/benchmark/gantt-benchmark.ts)                                         |
 
 The same query parameter works with `pnpm dev:react`, `pnpm dev:vue`, and
 `pnpm dev:angular`. The benchmark is TypeScript-only; other framework modes
@@ -135,15 +135,15 @@ and keeps its TypeScript, React, Vue, Angular, data, and presentation source
 together. Use the same `use-case` query with any framework development
 command.
 
-| Use case | Live | Source |
-| --- | --- | --- |
-| ERP production planning | [Open](https://gantt.rv-grid.com/?use-case=industry-erp) | [`src/use-cases/erp/`](./src/use-cases/erp/) |
-| Professional services | [Open](https://gantt.rv-grid.com/?use-case=industry-professional-services) | [`src/use-cases/professional-services/`](./src/use-cases/professional-services/) |
-| Construction | [Open](https://gantt.rv-grid.com/?use-case=industry-construction) | [`src/use-cases/construction/`](./src/use-cases/construction/) |
-| Manufacturing | [Open](https://gantt.rv-grid.com/?use-case=industry-manufacturing) | [`src/use-cases/manufacturing/`](./src/use-cases/manufacturing/) |
-| Resource planning | [Open](https://gantt.rv-grid.com/?use-case=industry-resource-planning) | [`src/use-cases/resource-planning/`](./src/use-cases/resource-planning/) |
-| Internal tools | [Open](https://gantt.rv-grid.com/?use-case=industry-internal-tools) | [`src/use-cases/internal-tools/`](./src/use-cases/internal-tools/) |
-| Simple construction | [Open](https://gantt.rv-grid.com/?use-case=simple-construction) | [`src/use-cases/simple-construction/`](./src/use-cases/simple-construction/) |
+| Use case                | Live                                                                       | Source                                                                           |
+| ----------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| ERP production planning | [Open](https://gantt.rv-grid.com/?use-case=industry-erp)                   | [`src/use-cases/erp/`](./src/use-cases/erp/)                                     |
+| Professional services   | [Open](https://gantt.rv-grid.com/?use-case=industry-professional-services) | [`src/use-cases/professional-services/`](./src/use-cases/professional-services/) |
+| Construction            | [Open](https://gantt.rv-grid.com/?use-case=industry-construction)          | [`src/use-cases/construction/`](./src/use-cases/construction/)                   |
+| Manufacturing           | [Open](https://gantt.rv-grid.com/?use-case=industry-manufacturing)         | [`src/use-cases/manufacturing/`](./src/use-cases/manufacturing/)                 |
+| Resource planning       | [Open](https://gantt.rv-grid.com/?use-case=industry-resource-planning)     | [`src/use-cases/resource-planning/`](./src/use-cases/resource-planning/)         |
+| Internal tools          | [Open](https://gantt.rv-grid.com/?use-case=industry-internal-tools)        | [`src/use-cases/internal-tools/`](./src/use-cases/internal-tools/)               |
+| Simple construction     | [Open](https://gantt.rv-grid.com/?use-case=simple-construction)            | [`src/use-cases/simple-construction/`](./src/use-cases/simple-construction/)     |
 
 ## Resources
 

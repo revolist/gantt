@@ -1,8 +1,16 @@
 import type { GanttTaskSourceRow } from '@revolist/gantt';
 
-export type ConstructionDepartment = 'projects' | 'fabrication' | 'installation' | 'procurement' | 'external';
+export type ConstructionDepartment =
+  | 'projects'
+  | 'fabrication'
+  | 'installation'
+  | 'procurement'
+  | 'external';
 
-export type ConstructionTask = Omit<GanttTaskSourceRow, 'id' | 'parentId' | 'type' | 'startDate' | 'endDate' | 'duration'> & {
+export type ConstructionTask = Omit<
+  GanttTaskSourceRow,
+  'id' | 'parentId' | 'type' | 'startDate' | 'endDate' | 'duration'
+> & {
   id: string;
   parentId: string | null;
   type: 'task' | 'summary' | 'milestone';

@@ -29,9 +29,15 @@ export function parseCsv(input: string): CsvRow[] {
     values.push(value);
     if (values.length > headers.length) {
       const notesIndex = headers.length - 1;
-      values.splice(notesIndex, values.length - notesIndex, values.slice(notesIndex).join(','));
+      values.splice(
+        notesIndex,
+        values.length - notesIndex,
+        values.slice(notesIndex).join(','),
+      );
     }
 
-    return Object.fromEntries(headers.map((header, index) => [header, values[index] ?? '']));
+    return Object.fromEntries(
+      headers.map((header, index) => [header, values[index] ?? '']),
+    );
   });
 }

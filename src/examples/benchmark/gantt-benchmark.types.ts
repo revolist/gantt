@@ -1,13 +1,30 @@
-import type { DependencyEntity, GanttPluginConfig, GanttTaskSourceRow } from '@revolist/gantt';
+import type {
+  DependencyEntity,
+  GanttPluginConfig,
+  GanttTaskSourceRow,
+} from '@revolist/gantt';
 
 export const GANTT_BENCHMARK_TASK_COUNTS = [100, 1_000, 5_000, 10_000] as const;
 export const GANTT_BENCHMARK_DENSITIES = ['sparse', 'normal', 'high'] as const;
-export const GANTT_BENCHMARK_TIMELINE_SPANS = ['quarter', 'twenty-year'] as const;
+export const GANTT_BENCHMARK_TIMELINE_SPANS = [
+  'quarter',
+  'twenty-year',
+] as const;
 
-export type GanttBenchmarkTaskCount = typeof GANTT_BENCHMARK_TASK_COUNTS[number];
-export type GanttBenchmarkDensity = typeof GANTT_BENCHMARK_DENSITIES[number];
-export type GanttBenchmarkTimelineSpan = typeof GANTT_BENCHMARK_TIMELINE_SPANS[number];
-export type GanttBenchmarkScenario = 'initial' | 'vertical' | 'horizontal' | 'move' | 'resize' | 'dependency' | 'hierarchy' | 'memory-dom';
+export type GanttBenchmarkTaskCount =
+  (typeof GANTT_BENCHMARK_TASK_COUNTS)[number];
+export type GanttBenchmarkDensity = (typeof GANTT_BENCHMARK_DENSITIES)[number];
+export type GanttBenchmarkTimelineSpan =
+  (typeof GANTT_BENCHMARK_TIMELINE_SPANS)[number];
+export type GanttBenchmarkScenario =
+  | 'initial'
+  | 'vertical'
+  | 'horizontal'
+  | 'move'
+  | 'resize'
+  | 'dependency'
+  | 'hierarchy'
+  | 'memory-dom';
 
 export interface GanttBenchmarkOptions {
   readonly taskCount: GanttBenchmarkTaskCount;
@@ -80,7 +97,11 @@ export interface GanttBenchmarkEnvironment {
   readonly deviceScaleFactor: number;
   readonly node: string;
   readonly pnpm: string;
-  readonly revogrid: { readonly core: string; readonly pro: string; readonly enterprise: string };
+  readonly revogrid: {
+    readonly core: string;
+    readonly pro: string;
+    readonly enterprise: string;
+  };
   readonly machine: {
     readonly model: string;
     readonly chip: string;
@@ -101,7 +122,9 @@ export interface GanttBenchmarkRawSample {
   readonly scenario: GanttBenchmarkScenario;
   readonly runIndex: number;
   readonly warmup: boolean;
-  readonly metrics: Readonly<Record<string, number | string | Array<number | null>>>;
+  readonly metrics: Readonly<
+    Record<string, number | string | Array<number | null>>
+  >;
 }
 
 export interface GanttBenchmarkAggregateMetric {
@@ -126,7 +149,10 @@ export interface GanttBenchmarkController {
   getGrid(): HTMLRevoGridElement;
   getDomFootprint(): GanttBenchmarkDomFootprint;
   getVisibleTask(): { id: string; startDate?: string; endDate?: string } | null;
-  measureScroll(axis: 'vertical' | 'horizontal', durationMs?: number): Promise<GanttBenchmarkScrollMetrics>;
+  measureScroll(
+    axis: 'vertical' | 'horizontal',
+    durationMs?: number,
+  ): Promise<GanttBenchmarkScrollMetrics>;
   measureDependencyUpdate(): Promise<GanttBenchmarkDependencyMetrics>;
   measureHierarchyProjection(): Promise<GanttBenchmarkHierarchyMetrics>;
   sampleHeap(count?: number): Promise<Array<number | null>>;

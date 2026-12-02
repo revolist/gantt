@@ -51,7 +51,9 @@ export class GanttHorizontalBigDataGridComponent implements OnDestroy {
 
   configurePanel(event: Event): void {
     if (!this.disconnectMobilePanel && event.target instanceof HTMLElement) {
-      this.disconnectMobilePanel = configureMobileGanttPanel(event.target as HTMLRevoGridElement);
+      this.disconnectMobilePanel = configureMobileGanttPanel(
+        event.target as HTMLRevoGridElement,
+      );
     }
   }
 

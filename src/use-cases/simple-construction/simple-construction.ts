@@ -16,7 +16,9 @@ function button(label: string, onClick: () => void, kind = 'tab') {
   const element = createControl(document, 'button', { type: 'button' });
   element.type = 'button';
   element.textContent = label;
-  element.className = controlAttributes('button', { class: `construction-fabrication__button construction-fabrication__button--${kind}` }).class;
+  element.className = controlAttributes('button', {
+    class: `construction-fabrication__button construction-fabrication__button--${kind}`,
+  }).class;
   element.addEventListener('click', onClick);
   return element;
 }
@@ -26,7 +28,11 @@ export function load(parentSelector: string): (() => void) | undefined {
   if (!host) return undefined;
 
   const rows = createConstructionRows();
-  const state: SimpleConstructionState = { view: 'company', rootId: null, ...DEFAULT_PERIOD };
+  const state: SimpleConstructionState = {
+    view: 'company',
+    rootId: null,
+    ...DEFAULT_PERIOD,
+  };
   let expandedRowIds = new Set<string>();
 
   const shell = document.createElement('section');
@@ -52,8 +58,14 @@ export function load(parentSelector: string): (() => void) | undefined {
   }
   start.value = state.startDate;
   finish.value = state.endDate;
-  start.addEventListener('change', () => { state.startDate = start.value; update(); });
-  finish.addEventListener('change', () => { state.endDate = finish.value; update(); });
+  start.addEventListener('change', () => {
+    state.startDate = start.value;
+    update();
+  });
+  finish.addEventListener('change', () => {
+    state.endDate = finish.value;
+    update();
+  });
   dates.append('Start ', start, ' Finish ', finish);
   tabs.append(lookAhead);
   deck.append(filterTags, tabs, dates);
@@ -93,7 +105,12 @@ export function load(parentSelector: string): (() => void) | undefined {
   }
 
   function update() {
-    const bindings = createSimpleGridBindings(rows, state, expandedRowIds, selectRoot);
+    const bindings = createSimpleGridBindings(
+      rows,
+      state,
+      expandedRowIds,
+      selectRoot,
+    );
 
     // Keep the mounted source stable: task edits update the Gantt incrementally.
     // Only this view's projection settings change when the user navigates or filters.
@@ -105,7 +122,9 @@ export function load(parentSelector: string): (() => void) | undefined {
     filterTags.hidden = !state.rootId;
     if (state.rootId) {
       const projectTag = createControl(document, 'button', { type: 'button' });
-      projectTag.className = controlAttributes('button', { class: 'construction-simple__filter-tag' }).class;
+      projectTag.className = controlAttributes('button', {
+        class: 'construction-simple__filter-tag',
+      }).class;
       projectTag.type = 'button';
       projectTag.title = 'Clear project filter';
       projectTag.textContent = `Project: ${rootName(rows, state.rootId)} ×`;
@@ -113,7 +132,9 @@ export function load(parentSelector: string): (() => void) | undefined {
       filterTags.append(projectTag);
       if (state.view === 'lookahead') {
         const periodTag = createControl(document, 'button', { type: 'button' });
-        periodTag.className = controlAttributes('button', { class: 'construction-simple__filter-tag' }).class;
+        periodTag.className = controlAttributes('button', {
+          class: 'construction-simple__filter-tag',
+        }).class;
         periodTag.type = 'button';
         periodTag.title = 'Clear date range filter';
         periodTag.textContent = `Date range: ${state.startDate} – ${state.endDate} ×`;
@@ -123,15 +144,26 @@ export function load(parentSelector: string): (() => void) | undefined {
     }
     dates.hidden = state.view !== 'lookahead';
     tabs.hidden = !state.rootId;
-    lookAhead.classList.add('rv-choice-chip'); lookAhead.setAttribute('aria-pressed', String(state.view === 'lookahead'));
+    lookAhead.classList.add('rv-choice-chip');
+    lookAhead.setAttribute('aria-pressed', String(state.view === 'lookahead'));
   }
 
   grid.addEventListener('tree-state-changed', (event: Event) => {
-    expandedRowIds = new Set((event as CustomEvent<{ expandedRowIds: Set<string> }>).detail.expandedRowIds);
+    expandedRowIds = new Set(
+      (event as CustomEvent<{ expandedRowIds: Set<string> }>).detail
+        .expandedRowIds,
+    );
     update();
   });
-  grid.addEventListener('gantt-before-task-change', (event: Event) => applyTaskPatch(rows, (event as CustomEvent).detail));
-  const bindings = createSimpleGridBindings(rows, state, expandedRowIds, selectRoot);
+  grid.addEventListener('gantt-before-task-change', (event: Event) =>
+    applyTaskPatch(rows, (event as CustomEvent).detail),
+  );
+  const bindings = createSimpleGridBindings(
+    rows,
+    state,
+    expandedRowIds,
+    selectRoot,
+  );
   Object.assign(grid, bindings);
   // Source is assigned last so the custom element receives its Gantt configuration first.
   grid.source = rows;

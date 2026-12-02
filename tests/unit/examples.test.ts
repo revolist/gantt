@@ -8,15 +8,28 @@ import {
 
 describe('Gantt example registry', () => {
   it('contains technical examples only', () => {
-    expect(GANTT_EXAMPLE_IDS).toEqual(['showcase', 'big-data', 'horizontal-big-data', 'benchmark']);
-    expect(GANTT_EXAMPLE_IDS.some((id) => id.startsWith('industry-'))).toBe(false);
+    expect(GANTT_EXAMPLE_IDS).toEqual([
+      'showcase',
+      'big-data',
+      'horizontal-big-data',
+      'benchmark',
+    ]);
+    expect(GANTT_EXAMPLE_IDS.some((id) => id.startsWith('industry-'))).toBe(
+      false,
+    );
   });
 
   it('uses the showcase for missing, unknown, and use-case ids', () => {
     expect(resolveGanttExample('').id).toBe(DEFAULT_GANTT_EXAMPLE_ID);
-    expect(resolveGanttExample('?example=unknown').id).toBe(DEFAULT_GANTT_EXAMPLE_ID);
-    expect(resolveGanttExample('?example=industry-erp').id).toBe(DEFAULT_GANTT_EXAMPLE_ID);
-    expect(resolveGanttExample('?use-case=industry-erp').id).toBe(DEFAULT_GANTT_EXAMPLE_ID);
+    expect(resolveGanttExample('?example=unknown').id).toBe(
+      DEFAULT_GANTT_EXAMPLE_ID,
+    );
+    expect(resolveGanttExample('?example=industry-erp').id).toBe(
+      DEFAULT_GANTT_EXAMPLE_ID,
+    );
+    expect(resolveGanttExample('?use-case=industry-erp').id).toBe(
+      DEFAULT_GANTT_EXAMPLE_ID,
+    );
   });
 
   it('resolves technical examples with every framework loader', () => {

@@ -41,9 +41,18 @@ describe('Gantt use-case registry', () => {
   });
 
   it('uses a distinct lazy loader for every industry and framework', () => {
-    const industries = GANTT_USE_CASE_IDS.filter((id) => id.startsWith('industry-'));
-    for (const loader of ['loadTs', 'loadReact', 'loadVue', 'loadAngular'] as const) {
-      expect(new Set(industries.map((id) => GANTT_USE_CASES[id][loader])).size).toBe(industries.length);
+    const industries = GANTT_USE_CASE_IDS.filter((id) =>
+      id.startsWith('industry-'),
+    );
+    for (const loader of [
+      'loadTs',
+      'loadReact',
+      'loadVue',
+      'loadAngular',
+    ] as const) {
+      expect(
+        new Set(industries.map((id) => GANTT_USE_CASES[id][loader])).size,
+      ).toBe(industries.length);
     }
   });
 

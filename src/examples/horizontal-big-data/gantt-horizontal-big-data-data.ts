@@ -10,7 +10,8 @@ export const GANTT_HORIZONTAL_BIG_DATA_TASK_COUNT = 100;
 export const GANTT_HORIZONTAL_BIG_DATA_DEPENDENCY_COUNT = 194;
 export const GANTT_HORIZONTAL_BIG_DATA_PROJECT_START = '2026-01-01';
 export const GANTT_HORIZONTAL_BIG_DATA_PROJECT_END = '2045-12-31';
-export const GANTT_HORIZONTAL_BIG_DATA_CALENDAR_ID = 'gantt-horizontal-big-data-calendar';
+export const GANTT_HORIZONTAL_BIG_DATA_CALENDAR_ID =
+  'gantt-horizontal-big-data-calendar';
 
 const DAY_IN_MS = 24 * 60 * 60 * 1_000;
 const SECOND_DEPENDENCY_DISTANCE = 5;
@@ -27,14 +28,16 @@ export const ganttHorizontalBigDataConfig = {
   zoomPreset: 'month-quarter',
 } satisfies GanttPluginConfig;
 
-export const ganttHorizontalBigDataCalendars: CalendarEntity[] = [{
-  id: GANTT_HORIZONTAL_BIG_DATA_CALENDAR_ID,
-  name: 'Every day',
-  timeZone: 'UTC',
-  workingDays: [1, 2, 3, 4, 5, 6, 7],
-  holidays: [],
-  hoursPerDay: 8,
-}];
+export const ganttHorizontalBigDataCalendars: CalendarEntity[] = [
+  {
+    id: GANTT_HORIZONTAL_BIG_DATA_CALENDAR_ID,
+    name: 'Every day',
+    timeZone: 'UTC',
+    workingDays: [1, 2, 3, 4, 5, 6, 7],
+    holidays: [],
+    hoursPerDay: 8,
+  },
+];
 
 export interface GanttHorizontalBigDataSet {
   readonly tasks: GanttTaskSourceRow[];
@@ -44,14 +47,20 @@ export interface GanttHorizontalBigDataSet {
 export function createGanttHorizontalBigDataSet(): GanttHorizontalBigDataSet {
   const tasks: GanttTaskSourceRow[] = [];
   const dependencies: DependencyEntity[] = [];
-  const projectDayCount = daysBetween(
-    GANTT_HORIZONTAL_BIG_DATA_PROJECT_START,
-    GANTT_HORIZONTAL_BIG_DATA_PROJECT_END,
-  ) + 1;
+  const projectDayCount =
+    daysBetween(
+      GANTT_HORIZONTAL_BIG_DATA_PROJECT_START,
+      GANTT_HORIZONTAL_BIG_DATA_PROJECT_END,
+    ) + 1;
 
-  for (let index = 0; index < GANTT_HORIZONTAL_BIG_DATA_TASK_COUNT; index += 1) {
+  for (
+    let index = 0;
+    index < GANTT_HORIZONTAL_BIG_DATA_TASK_COUNT;
+    index += 1
+  ) {
     const startDay = Math.round(
-      index * (projectDayCount - 1) / (GANTT_HORIZONTAL_BIG_DATA_TASK_COUNT - 1),
+      (index * (projectDayCount - 1)) /
+        (GANTT_HORIZONTAL_BIG_DATA_TASK_COUNT - 1),
     );
     const durationDays = 14 + (index % 29);
     const endDay = Math.min(projectDayCount - 1, startDay + durationDays - 1);
@@ -93,7 +102,11 @@ function taskId(index: number): string {
 }
 
 function daysBetween(startDate: string, endDate: string): number {
-  return Math.round((Date.parse(`${endDate}T00:00:00Z`) - Date.parse(`${startDate}T00:00:00Z`)) / DAY_IN_MS);
+  return Math.round(
+    (Date.parse(`${endDate}T00:00:00Z`) -
+      Date.parse(`${startDate}T00:00:00Z`)) /
+      DAY_IN_MS,
+  );
 }
 
 function addUtcDays(date: string, days: number): ISODateString {

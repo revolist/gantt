@@ -19,7 +19,10 @@ function durationDays(startDate: string, endDate: string): number {
 /** Creates the one mutable source used by all simple Gantt views. */
 export function createConstructionRows(): ConstructionTask[] {
   return constructionProjects.flatMap((project) => [
-    { ...projectRow(project), duration: durationDays(project.startDate, project.endDate) },
+    {
+      ...projectRow(project),
+      duration: durationDays(project.startDate, project.endDate),
+    },
     ...constructionTasks
       .filter((task) => task.projectRef === project.projectRef)
       .map((task) => ({
@@ -30,8 +33,16 @@ export function createConstructionRows(): ConstructionTask[] {
   ]);
 }
 
-export function rootName(rows: ConstructionTask[], rootId: string | null): string {
+export function rootName(
+  rows: ConstructionTask[],
+  rootId: string | null,
+): string {
   return rows.find((row) => row.id === rootId)?.name ?? 'Company Master';
 }
 
-export { constructionAssignments, constructionCalendars, constructionDependencies, constructionResources };
+export {
+  constructionAssignments,
+  constructionCalendars,
+  constructionDependencies,
+  constructionResources,
+};

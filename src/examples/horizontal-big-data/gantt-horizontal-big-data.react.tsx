@@ -22,7 +22,10 @@ export default function GanttHorizontalBigData(_props: { rows?: any[] }) {
   const grid = useRef<HTMLRevoGridElement>(null);
 
   useEffect(() => observeCurrentTheme(setIsDark), []);
-  useEffect(() => grid.current ? configureMobileGanttPanel(grid.current) : undefined, []);
+  useEffect(
+    () => (grid.current ? configureMobileGanttPanel(grid.current) : undefined),
+    [],
+  );
 
   return (
     <section className="gantt-horizontal-big-data-demo">

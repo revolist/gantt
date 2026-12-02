@@ -23,7 +23,10 @@ export function load(parentSelector: string): (() => void) | undefined {
   let showCriticalPath = true;
   const shell = document.createElement('section');
   shell.className = industryShellClass(currentTheme().isDark(), definition.id);
-  shell.setAttribute('aria-label', `${definition.productLabel} ${definition.title}`);
+  shell.setAttribute(
+    'aria-label',
+    `${definition.productLabel} ${definition.title}`,
+  );
   shell.appendChild(createIndustryHeader(definition));
 
   const toolbar = document.createElement('div');
@@ -37,18 +40,26 @@ export function load(parentSelector: string): (() => void) | undefined {
 
   const grid = document.createElement('revo-grid') as HTMLRevoGridElement;
   const applyConfig = () => {
-    grid.gantt = createIndustryGanttConfig(definition, showBaseline, showCriticalPath);
+    grid.gantt = createIndustryGanttConfig(
+      definition,
+      showBaseline,
+      showCriticalPath,
+    );
   };
   const baseline = createIndustryToggle('Baseline', showBaseline, (button) => {
     showBaseline = !showBaseline;
     button.setAttribute('aria-pressed', String(showBaseline));
     applyConfig();
   });
-  const criticalPath = createIndustryToggle('Critical path', showCriticalPath, (button) => {
-    showCriticalPath = !showCriticalPath;
-    button.setAttribute('aria-pressed', String(showCriticalPath));
-    applyConfig();
-  });
+  const criticalPath = createIndustryToggle(
+    'Critical path',
+    showCriticalPath,
+    (button) => {
+      showCriticalPath = !showCriticalPath;
+      button.setAttribute('aria-pressed', String(showCriticalPath));
+      applyConfig();
+    },
+  );
   toolbar.append(label, legend, baseline, criticalPath);
   shell.appendChild(toolbar);
 
