@@ -1,8 +1,9 @@
 import './gantt-horizontal-big-data.scss';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { RevoGrid } from '@revolist/react-datagrid';
 import { GanttPlugin, createDefaultTaskTableColumn } from '@revolist/gantt';
 import { currentTheme, observeCurrentTheme } from '../../theme';
+import { configureMobileGanttPanel } from '../../mobile-gantt-panel';
 import {
   createGanttHorizontalBigDataSet,
   ganttHorizontalBigDataCalendars,
@@ -18,12 +19,15 @@ export default function GanttHorizontalBigData(_props: { rows?: any[] }) {
   const gantt = useMemo(() => ganttHorizontalBigDataConfig, []);
   const dependencies = useMemo(() => data.dependencies, [data.dependencies]);
   const calendars = useMemo(() => ganttHorizontalBigDataCalendars, []);
+  const grid = useRef<HTMLRevoGridElement>(null);
 
   useEffect(() => observeCurrentTheme(setIsDark), []);
+  useEffect(() => grid.current ? configureMobileGanttPanel(grid.current) : undefined, []);
 
   return (
     <section className="gantt-horizontal-big-data-demo">
       <RevoGrid
+        ref={grid}
         className="gantt-horizontal-big-data-grid"
         hideAttribution
         theme={isDark ? 'darkCompact' : 'compact'}

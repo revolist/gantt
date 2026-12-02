@@ -2,6 +2,7 @@ import { defineCustomElements } from '@revolist/revogrid/loader';
 import { createGanttShowcaseState } from './gantt-showcase-state';
 import { mountShowcaseToolbar } from './gantt-showcase-toolbar';
 import { currentTheme, observeCurrentTheme } from '../../theme';
+import { configureMobileGanttPanel } from '../../mobile-gantt-panel';
 
 defineCustomElements();
 
@@ -41,12 +42,14 @@ export function mountShowcase(parent: HTMLElement): () => void {
     container.classList.toggle('gantt-showcase-shell--light', !isDark);
   });
   grid.gantt = state.gantt;
+  const disconnectMobilePanel = configureMobileGanttPanel(grid);
   container.appendChild(grid);
   grid.source = state.source;
   const disposeToolbar = mountShowcaseToolbar(toolbar, grid);
 
   return () => {
     disposeToolbar();
+    disconnectMobilePanel();
     disconnectTheme();
     container.remove();
   };

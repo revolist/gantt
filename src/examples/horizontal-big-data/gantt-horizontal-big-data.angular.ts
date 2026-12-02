@@ -3,6 +3,7 @@ import type { OnDestroy } from '@angular/core';
 import { RevoGrid } from '@revolist/angular-datagrid';
 import { GanttPlugin, createDefaultTaskTableColumn } from '@revolist/gantt';
 import { currentTheme, observeCurrentTheme } from '../../theme';
+import { configureMobileGanttPanel } from '../../mobile-gantt-panel';
 import {
   createGanttHorizontalBigDataSet,
   ganttHorizontalBigDataCalendars,
@@ -26,6 +27,7 @@ import {
         [gantt]="ganttConfig"
         [ganttDependencies]="dependencies"
         [ganttCalendars]="calendars"
+        (aftergridinit)="configurePanel($event)"
       ></revo-grid>
     </section>
   `,
@@ -33,6 +35,7 @@ import {
   encapsulation: ViewEncapsulation.None,
 })
 export class GanttHorizontalBigDataGridComponent implements OnDestroy {
+  private disconnectMobilePanel?: () => void;
   private readonly data = createGanttHorizontalBigDataSet();
   private readonly disconnectTheme = observeCurrentTheme((isDark) => {
     this.theme = isDark ? 'darkCompact' : 'compact';
@@ -46,7 +49,14 @@ export class GanttHorizontalBigDataGridComponent implements OnDestroy {
   readonly ganttConfig = ganttHorizontalBigDataConfig;
   readonly calendars = ganttHorizontalBigDataCalendars;
 
+  configurePanel(event: Event): void {
+    if (!this.disconnectMobilePanel && event.target instanceof HTMLElement) {
+      this.disconnectMobilePanel = configureMobileGanttPanel(event.target as HTMLRevoGridElement);
+    }
+  }
+
   ngOnDestroy(): void {
     this.disconnectTheme();
+    this.disconnectMobilePanel?.();
   }
 }

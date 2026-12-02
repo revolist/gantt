@@ -2,6 +2,7 @@
   <section class="gantt-horizontal-big-data-demo">
     <RevoGrid
       class="gantt-horizontal-big-data-grid"
+      @aftergridrender="configurePanel"
       hide-attribution
       :theme="isDark ? 'darkCompact' : 'compact'"
       :plugins="plugins"
@@ -19,6 +20,7 @@ import { onBeforeUnmount, ref } from 'vue';
 import RevoGrid from '@revolist/vue3-datagrid';
 import { GanttPlugin, createDefaultTaskTableColumn } from '@revolist/gantt';
 import { currentTheme, observeCurrentTheme } from '../../theme';
+import { configureMobileGanttPanel } from '../../mobile-gantt-panel';
 import {
   createGanttHorizontalBigDataSet,
   ganttHorizontalBigDataCalendars,
@@ -26,6 +28,12 @@ import {
 } from './gantt-horizontal-big-data-data';
 
 const plugins = [GanttPlugin];
+let disconnectMobilePanel: (() => void) | undefined;
+function configurePanel(event: Event) {
+  if (!disconnectMobilePanel && event.target instanceof HTMLElement) {
+    disconnectMobilePanel = configureMobileGanttPanel(event.target as HTMLRevoGridElement);
+  }
+}
 const data = createGanttHorizontalBigDataSet();
 const rows = ref(data.tasks);
 const dependencies = ref(data.dependencies);
@@ -37,7 +45,7 @@ const disconnectTheme = observeCurrentTheme((value) => {
   isDark.value = value;
 });
 
-onBeforeUnmount(disconnectTheme);
+onBeforeUnmount(() => { disconnectTheme(); disconnectMobilePanel?.(); });
 </script>
 
 <style src="./gantt-horizontal-big-data.scss" lang="scss"></style>

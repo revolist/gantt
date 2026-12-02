@@ -2,6 +2,7 @@ import './gantt-horizontal-big-data.scss';
 import { defineCustomElements } from '@revolist/revogrid/loader';
 import { GanttPlugin, createDefaultTaskTableColumn } from '@revolist/gantt';
 import { currentTheme, observeCurrentTheme } from '../../theme';
+import { configureMobileGanttPanel } from '../../mobile-gantt-panel';
 import {
   createGanttHorizontalBigDataSet,
   ganttHorizontalBigDataCalendars,
@@ -27,6 +28,7 @@ export function load(parentSelector: string): (() => void) | undefined {
   grid.gantt = ganttHorizontalBigDataConfig;
   grid.ganttDependencies = data.dependencies;
   grid.ganttCalendars = ganttHorizontalBigDataCalendars;
+  const disconnectMobilePanel = configureMobileGanttPanel(grid);
 
   root.appendChild(grid);
   parent.appendChild(root);
@@ -38,6 +40,7 @@ export function load(parentSelector: string): (() => void) | undefined {
 
   return () => {
     disconnectTheme();
+    disconnectMobilePanel();
     root.remove();
   };
 }
