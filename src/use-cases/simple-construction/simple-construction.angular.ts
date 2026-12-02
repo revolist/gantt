@@ -1,13 +1,22 @@
 import '@revolist/ui/styles.css';
 import { UiControlDirective } from '@revolist/ui/angular-control';
-import { Component, ElementRef, ViewChild, ViewEncapsulation } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  ViewChild,
+  ViewEncapsulation,
+} from '@angular/core';
 import { RevoGrid } from '@revolist/angular-datagrid';
 import { createConstructionRows, rootName } from './shared/data';
 import { applyProjectKeepOnlyFilter } from './shared/filters';
 import { createSimpleGridBindings } from './shared/grid';
 import { lookAheadExpandedRows } from './shared/lookahead';
 import { applyTaskPatch } from './shared/tasks';
-import { DEFAULT_PERIOD, type SimpleConstructionState, type SimpleConstructionView } from './shared/types';
+import {
+  DEFAULT_PERIOD,
+  type SimpleConstructionState,
+  type SimpleConstructionView,
+} from './shared/types';
 
 @Component({
   selector: 'simple-construction-gantt',
@@ -16,28 +25,77 @@ import { DEFAULT_PERIOD, type SimpleConstructionState, type SimpleConstructionVi
   encapsulation: ViewEncapsulation.None,
   styleUrls: ['./simple-construction.scss'],
   template: `
-    <section class="construction-fabrication" aria-label="Simple Construction Gantt">
+    <section
+      class="construction-fabrication"
+      aria-label="Simple Construction Gantt"
+    >
       <main class="construction-fabrication__main">
         <div class="construction-fabrication__command-deck">
           @if (rootId) {
-            <div class="construction-simple__filter-tags" aria-label="Active filters">
-              <button rvControl class="construction-simple__filter-tag" type="button" title="Clear project filter" (click)="clearProjectFilter()">Project: {{ selectedName }} ×</button>
-              @if (view === 'lookahead') { <button rvControl class="construction-simple__filter-tag" type="button" title="Clear date range filter" (click)="clearDateRangeFilter()">Date range: {{ startDate }} – {{ endDate }} ×</button> }
+            <div
+              class="construction-simple__filter-tags"
+              aria-label="Active filters"
+            >
+              <button
+                rvControl
+                class="construction-simple__filter-tag"
+                type="button"
+                title="Clear project filter"
+                (click)="clearProjectFilter()"
+              >
+                Project: {{ selectedName }} ×
+              </button>
+              @if (view === 'lookahead') {
+                <button
+                  rvControl
+                  class="construction-simple__filter-tag"
+                  type="button"
+                  title="Clear date range filter"
+                  (click)="clearDateRangeFilter()"
+                >
+                  Date range: {{ startDate }} – {{ endDate }} ×
+                </button>
+              }
             </div>
           }
           @if (rootId) {
             <div class="construction-simple__lookahead-action">
-              <button rvControl class="rv-choice-chip construction-fabrication__button construction-simple__lookahead-button" type="button" [attr.aria-pressed]="view === 'lookahead'" (click)="showLookAhead()">Look-Ahead</button>
+              <button
+                rvControl
+                class="rv-choice-chip construction-fabrication__button construction-simple__lookahead-button"
+                type="button"
+                [attr.aria-pressed]="view === 'lookahead'"
+                (click)="showLookAhead()"
+              >
+                Look-Ahead
+              </button>
             </div>
           }
           @if (view === 'lookahead') {
             <div class="construction-fabrication__command-actions">
-              <label class="construction-fabrication__control-group">Start <input rvControl class="construction-fabrication__select" type="date" [value]="startDate" (change)="setStartDate($event)"></label>
-              <label class="construction-fabrication__control-group">Finish <input rvControl class="construction-fabrication__select" type="date" [value]="endDate" (change)="setEndDate($event)"></label>
+              <label class="construction-fabrication__control-group"
+                >Start
+                <input
+                  rvControl
+                  class="construction-fabrication__select"
+                  type="date"
+                  [value]="startDate"
+                  (change)="setStartDate($event)"
+              /></label>
+              <label class="construction-fabrication__control-group"
+                >Finish
+                <input
+                  rvControl
+                  class="construction-fabrication__select"
+                  type="date"
+                  [value]="endDate"
+                  (change)="setEndDate($event)"
+              /></label>
             </div>
           }
         </div>
-        <revo-grid #grid
+        <revo-grid
+          #grid
           class="construction-fabrication__grid skip-style cell-border"
           [theme]="bindings.theme"
           [hideAttribution]="true"
@@ -66,7 +124,8 @@ import { DEFAULT_PERIOD, type SimpleConstructionState, type SimpleConstructionVi
   `,
 })
 export class SimpleConstructionGanttComponent {
-  @ViewChild('grid', { read: ElementRef }) private gridElement?: ElementRef<HTMLRevoGridElement>;
+  @ViewChild('grid', { read: ElementRef })
+  private gridElement?: ElementRef<HTMLRevoGridElement>;
   readonly rows = createConstructionRows();
   view: SimpleConstructionView = 'company';
   rootId: string | null = null;
@@ -96,7 +155,11 @@ export class SimpleConstructionGanttComponent {
     this.rootId = id;
     this.view = 'project';
     this.expandedRowIds = new Set([id]);
-    void applyProjectKeepOnlyFilter(this.gridElement?.nativeElement, this.rows, id);
+    void applyProjectKeepOnlyFilter(
+      this.gridElement?.nativeElement,
+      this.rows,
+      id,
+    );
     this.refresh();
   };
 
@@ -104,7 +167,11 @@ export class SimpleConstructionGanttComponent {
     this.view = 'company';
     this.rootId = null;
     this.expandedRowIds = new Set();
-    void applyProjectKeepOnlyFilter(this.gridElement?.nativeElement, this.rows, null);
+    void applyProjectKeepOnlyFilter(
+      this.gridElement?.nativeElement,
+      this.rows,
+      null,
+    );
     this.refresh();
   }
 
@@ -140,7 +207,14 @@ export class SimpleConstructionGanttComponent {
     applyTaskPatch(this.rows, event.detail);
   }
 
-  private createBindings() { return createSimpleGridBindings(this.rows, this.state, this.expandedRowIds, this.selectRoot); }
+  private createBindings() {
+    return createSimpleGridBindings(
+      this.rows,
+      this.state,
+      this.expandedRowIds,
+      this.selectRoot,
+    );
+  }
   private refresh() {
     this.bindings = this.createBindings();
   }

@@ -5,13 +5,15 @@
   --ig-muted: #91a6b1;
   --ig-surface: #0b1217;
   --ig-text: #dcf9ff;
-  --ig-mono: 'SFMono-Regular', 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
+  --ig-mono:
+    'SFMono-Regular', 'Cascadia Code', 'Roboto Mono', Consolas, monospace;
 
   position: relative;
   border: 1px solid #263d49;
   border-radius: 4px;
   background:
-    linear-gradient(90deg, rgba(56, 232, 255, 0.025) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgba(56, 232, 255, 0.025) 1px, transparent 1px) 0 0 /
+      24px 24px,
     #091116;
   box-shadow:
     0 18px 50px rgba(5, 13, 18, 0.3),
@@ -38,9 +40,20 @@
     overflow: hidden;
     border-bottom-color: #29424e;
     background:
-      linear-gradient(90deg, rgba(56, 232, 255, 0.035) 1px, transparent 1px) 0 0 / 23px 100%,
-      repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0, rgba(255, 255, 255, 0.018) 1px, transparent 1px, transparent 4px),
-      radial-gradient(circle at 78% -40%, rgba(29, 179, 207, 0.18), transparent 42%),
+      linear-gradient(90deg, rgba(56, 232, 255, 0.035) 1px, transparent 1px) 0
+        0 / 23px 100%,
+      repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.018) 0,
+        rgba(255, 255, 255, 0.018) 1px,
+        transparent 1px,
+        transparent 4px
+      ),
+      radial-gradient(
+        circle at 78% -40%,
+        rgba(29, 179, 207, 0.18),
+        transparent 42%
+      ),
       linear-gradient(112deg, #091116, #0d1a21 62%, #071015);
   }
 
@@ -50,7 +63,11 @@
     right: 20px;
     left: 22px;
     height: 2px;
-    background: linear-gradient(90deg, #38e8ff 0 16%, rgba(56, 232, 255, 0.08) 16% 100%);
+    background: linear-gradient(
+      90deg,
+      #38e8ff 0 16%,
+      rgba(56, 232, 255, 0.08) 16% 100%
+    );
     content: '';
   }
 
@@ -273,7 +290,11 @@
     width: 16px;
     height: 5px;
     border-radius: 0;
-    background: repeating-linear-gradient(135deg, #ff6661 0 3px, #922f34 3px 6px);
+    background: repeating-linear-gradient(
+      135deg,
+      #ff6661 0 3px,
+      #922f34 3px 6px
+    );
   }
 
   .industry-gantt-toggle {
@@ -310,7 +331,9 @@
     --revo-grid-row-headers-color: #27364a;
     --revo-grid-selection-border: #f5a800;
     --revo-grid-selection-bg: rgba(245, 168, 0, 0.035);
-    --revo-grid-font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --revo-grid-font-family:
+      Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+      sans-serif;
     --revo-grid-font-size: 11.5px;
     --revo-grid-header-height: 32px;
     --revo-grid-header-font-size: 11px;
@@ -351,7 +374,13 @@
 
     border-top: 1px solid #d6dde4;
     background: #fff;
-    font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family:
+      Inter,
+      ui-sans-serif,
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      sans-serif;
     font-variant-numeric: tabular-nums;
   }
 

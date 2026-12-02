@@ -51,9 +51,13 @@
   gap: 4px;
 }
 
-.construction-fabrication__control-group { font-size: 11px; }
+.construction-fabrication__control-group {
+  font-size: 11px;
+}
 
-.construction-fabrication__select { width: 120px; }
+.construction-fabrication__select {
+  width: 120px;
+}
 
 .construction-fabrication__button--lookahead[aria-pressed='true'] {
   border-color: var(--cf-accent);
@@ -96,9 +100,18 @@
     gap: 8px;
   }
 
-  &__project-link:hover { text-decoration: underline; }
-  &__folder { display: inline-flex; width: 17px; }
-  &__folder svg { fill: currentColor; height: 17px; width: 17px; }
+  &__project-link:hover {
+    text-decoration: underline;
+  }
+  &__folder {
+    display: inline-flex;
+    width: 17px;
+  }
+  &__folder svg {
+    fill: currentColor;
+    height: 17px;
+    width: 17px;
+  }
 }
 
 // This compact demo deliberately uses the classic Gantt language: blue

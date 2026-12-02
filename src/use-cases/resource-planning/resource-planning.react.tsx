@@ -36,31 +36,64 @@ export default function ResourcePlanningGanttDemo() {
   useEffect(() => observeCurrentTheme(setDark), []);
 
   return (
-    <section className={industryShellClass(dark, definition.id)} aria-label={`${definition.productLabel} ${definition.title}`}>
+    <section
+      className={industryShellClass(dark, definition.id)}
+      aria-label={`${definition.productLabel} ${definition.title}`}
+    >
       <header className="industry-gantt-header">
         <div className="industry-gantt-identity">
           <span className="industry-gantt-mark">{definition.mark}</span>
           <div>
-            <div className="industry-gantt-product">{definition.productLabel}</div>
+            <div className="industry-gantt-product">
+              {definition.productLabel}
+            </div>
             <h1 className="industry-gantt-title">{definition.title}</h1>
             <p className="industry-gantt-subtitle">{definition.subtitle}</p>
           </div>
         </div>
         <div className="industry-gantt-metrics">
           {definition.metrics.map((metric) => (
-            <div key={metric.label} className={`industry-gantt-metric industry-gantt-metric--${metric.tone ?? 'default'}`}>
-              <strong className="industry-gantt-metric__value">{metric.value}</strong>
-              <span className="industry-gantt-metric__label">{metric.label}</span>
+            <div
+              key={metric.label}
+              className={`industry-gantt-metric industry-gantt-metric--${metric.tone ?? 'default'}`}
+            >
+              <strong className="industry-gantt-metric__value">
+                {metric.value}
+              </strong>
+              <span className="industry-gantt-metric__label">
+                {metric.label}
+              </span>
             </div>
           ))}
         </div>
-        <div className="industry-gantt-sync"><span className="industry-gantt-sync__dot" />{definition.updatedLabel}</div>
+        <div className="industry-gantt-sync">
+          <span className="industry-gantt-sync__dot" />
+          {definition.updatedLabel}
+        </div>
       </header>
       <div className="industry-gantt-toolbar">
-        <span className="industry-gantt-toolbar__label">{definition.scheduleLabel}</span>
-        <span className="industry-gantt-toolbar__legend">{definition.riskLegendLabel}</span>
-        <UiButton type="button" className={"rv-choice-chip " + ("industry-gantt-toggle")} aria-pressed={showBaseline} onClick={() => setShowBaseline((value) => !value)}>Baseline</UiButton>
-        <UiButton type="button" className={"rv-choice-chip " + ("industry-gantt-toggle")} aria-pressed={showCriticalPath} onClick={() => setShowCriticalPath((value) => !value)}>Critical path</UiButton>
+        <span className="industry-gantt-toolbar__label">
+          {definition.scheduleLabel}
+        </span>
+        <span className="industry-gantt-toolbar__legend">
+          {definition.riskLegendLabel}
+        </span>
+        <UiButton
+          type="button"
+          className={'rv-choice-chip ' + 'industry-gantt-toggle'}
+          aria-pressed={showBaseline}
+          onClick={() => setShowBaseline((value) => !value)}
+        >
+          Baseline
+        </UiButton>
+        <UiButton
+          type="button"
+          className={'rv-choice-chip ' + 'industry-gantt-toggle'}
+          aria-pressed={showCriticalPath}
+          onClick={() => setShowCriticalPath((value) => !value)}
+        >
+          Critical path
+        </UiButton>
       </div>
       <EnterpriseRevoGrid
         className={industryGridClass(definition)}

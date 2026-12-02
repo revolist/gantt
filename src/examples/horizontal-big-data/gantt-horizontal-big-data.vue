@@ -31,7 +31,9 @@ const plugins = [GanttPlugin];
 let disconnectMobilePanel: (() => void) | undefined;
 function configurePanel(event: Event) {
   if (!disconnectMobilePanel && event.target instanceof HTMLElement) {
-    disconnectMobilePanel = configureMobileGanttPanel(event.target as HTMLRevoGridElement);
+    disconnectMobilePanel = configureMobileGanttPanel(
+      event.target as HTMLRevoGridElement,
+    );
   }
 }
 const data = createGanttHorizontalBigDataSet();
@@ -45,7 +47,10 @@ const disconnectTheme = observeCurrentTheme((value) => {
   isDark.value = value;
 });
 
-onBeforeUnmount(() => { disconnectTheme(); disconnectMobilePanel?.(); });
+onBeforeUnmount(() => {
+  disconnectTheme();
+  disconnectMobilePanel?.();
+});
 </script>
 
 <style src="./gantt-horizontal-big-data.scss" lang="scss"></style>

@@ -20,7 +20,11 @@
   border-bottom: 4px solid #1f2529;
   background:
     linear-gradient(90deg, #f26722 0 9px, transparent 9px),
-    repeating-linear-gradient(135deg, rgb(31 37 41 / 4%) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(
+      135deg,
+      rgb(31 37 41 / 4%) 0 1px,
+      transparent 1px 14px
+    ),
     #f6f0e4;
 }
 
@@ -31,7 +35,11 @@
   width: 150px;
   height: 64px;
   transform: rotate(-8deg);
-  background: repeating-linear-gradient(135deg, #f26722 0 11px, #1f2529 11px 22px);
+  background: repeating-linear-gradient(
+    135deg,
+    #f26722 0 11px,
+    #1f2529 11px 22px
+  );
   content: '';
   opacity: 0.1;
   pointer-events: none;
@@ -153,12 +161,16 @@
   font-weight: 900;
 }
 
-.industry-gantt-shell--construction .industry-gantt-metric:nth-child(2) .industry-gantt-metric__value {
+.industry-gantt-shell--construction
+  .industry-gantt-metric:nth-child(2)
+  .industry-gantt-metric__value {
   font-size: 27px;
   letter-spacing: -0.06em;
 }
 
-.industry-gantt-shell--construction .industry-gantt-metric:nth-child(3) .industry-gantt-metric__value {
+.industry-gantt-shell--construction
+  .industry-gantt-metric:nth-child(3)
+  .industry-gantt-metric__value {
   color: #b33725;
 }
 
@@ -171,7 +183,9 @@
   letter-spacing: 0.06em;
 }
 
-.industry-gantt-shell--construction .industry-gantt-metric:nth-child(2) .industry-gantt-metric__label {
+.industry-gantt-shell--construction
+  .industry-gantt-metric:nth-child(2)
+  .industry-gantt-metric__label {
   color: #1f2529;
 }
 
@@ -227,7 +241,11 @@
   height: 8px;
   border: 1px solid #f26722;
   border-radius: 0;
-  background: repeating-linear-gradient(135deg, #f26722 0 2px, transparent 2px 4px);
+  background: repeating-linear-gradient(
+    135deg,
+    #f26722 0 2px,
+    transparent 2px 4px
+  );
 }
 
 .industry-gantt-shell--construction .industry-gantt-toggle {
@@ -286,48 +304,67 @@
   background: #292b2b;
 }
 
-.industry-gantt-shell--construction.industry-gantt-shell--dark .industry-gantt-header {
+.industry-gantt-shell--construction.industry-gantt-shell--dark
+  .industry-gantt-header {
   background:
     linear-gradient(90deg, #f26722 0 9px, transparent 9px),
-    repeating-linear-gradient(135deg, rgb(255 255 255 / 4%) 0 1px, transparent 1px 14px),
+    repeating-linear-gradient(
+      135deg,
+      rgb(255 255 255 / 4%) 0 1px,
+      transparent 1px 14px
+    ),
     #292b2b;
 }
 
-.industry-gantt-shell--construction.industry-gantt-shell--dark .industry-gantt-title {
+.industry-gantt-shell--construction.industry-gantt-shell--dark
+  .industry-gantt-title {
   color: #fff8ec;
 }
 
-.industry-gantt-shell--construction.industry-gantt-shell--dark .industry-gantt-subtitle,
-.industry-gantt-shell--construction.industry-gantt-shell--dark .industry-gantt-sync {
+.industry-gantt-shell--construction.industry-gantt-shell--dark
+  .industry-gantt-subtitle,
+.industry-gantt-shell--construction.industry-gantt-shell--dark
+  .industry-gantt-sync {
   color: #cfc4b2;
 }
 
-.industry-gantt-shell--construction.industry-gantt-shell--dark .industry-gantt-metric {
+.industry-gantt-shell--construction.industry-gantt-shell--dark
+  .industry-gantt-metric {
   border-color: #827868;
   background: #363837;
 }
 
-.industry-gantt-shell--construction.industry-gantt-shell--dark .industry-gantt-metric:nth-child(2) {
+.industry-gantt-shell--construction.industry-gantt-shell--dark
+  .industry-gantt-metric:nth-child(2) {
   border-color: #fff8ec;
   background: #f26722;
 }
 
-.industry-gantt-shell--construction.industry-gantt-shell--dark .industry-gantt-metric:nth-child(3) {
+.industry-gantt-shell--construction.industry-gantt-shell--dark
+  .industry-gantt-metric:nth-child(3) {
   border-color: #e76f52;
   background: #442e28;
 }
 
-.industry-gantt-shell--construction.industry-gantt-shell--dark .industry-gantt-metric__value,
-.industry-gantt-shell--construction.industry-gantt-shell--dark .industry-gantt-metric:nth-child(2) .industry-gantt-metric__label {
+.industry-gantt-shell--construction.industry-gantt-shell--dark
+  .industry-gantt-metric__value,
+.industry-gantt-shell--construction.industry-gantt-shell--dark
+  .industry-gantt-metric:nth-child(2)
+  .industry-gantt-metric__label {
   color: #fff8ec;
 }
 
-.industry-gantt-shell--construction.industry-gantt-shell--dark .industry-gantt-metric:nth-child(2) .industry-gantt-metric__value,
-.industry-gantt-shell--construction.industry-gantt-shell--dark .industry-gantt-metric:nth-child(2) .industry-gantt-metric__label {
+.industry-gantt-shell--construction.industry-gantt-shell--dark
+  .industry-gantt-metric:nth-child(2)
+  .industry-gantt-metric__value,
+.industry-gantt-shell--construction.industry-gantt-shell--dark
+  .industry-gantt-metric:nth-child(2)
+  .industry-gantt-metric__label {
   color: #1f2529;
 }
 
-.industry-gantt-shell--construction.industry-gantt-shell--dark .industry-gantt-metric__label {
+.industry-gantt-shell--construction.industry-gantt-shell--dark
+  .industry-gantt-metric__label {
   color: #cfc4b2;
 }
 

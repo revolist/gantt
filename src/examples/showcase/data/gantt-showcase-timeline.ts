@@ -23,7 +23,9 @@ export const SHOWCASE_TIMELINE_LEVELS = {
 } as const;
 
 function getPresetLevel(id: string): TimelineZoomLevel {
-  const level = TIMELINE_ZOOM_PRESET_LEVELS.find((candidate) => candidate.id === id);
+  const level = TIMELINE_ZOOM_PRESET_LEVELS.find(
+    (candidate) => candidate.id === id,
+  );
 
   if (!level) {
     throw new Error(`Missing Gantt timeline zoom level: ${id}`);

@@ -19,18 +19,18 @@ export function mountShowcase(parent: HTMLElement): () => void {
   toolbar.className = 'gantt-showcase-controls';
   container.appendChild(toolbar);
 
-  grid.theme          = darkTheme ? 'darkCompact' : 'compact';
-  grid.readonly       = false;
-  grid.range          = true;
-  grid.resize         = true;
-  grid.rowSize        = 42;
-  grid.rowHeaders     = false;
+  grid.theme = darkTheme ? 'darkCompact' : 'compact';
+  grid.readonly = false;
+  grid.range = true;
+  grid.resize = true;
+  grid.rowSize = 42;
+  grid.rowHeaders = false;
   grid.hideAttribution = true;
   grid.autoSizeColumn = false;
   grid.classList.add('gantt-showcase-grid');
-  grid.plugins        = state.plugins;
-  grid.hideColumns    = state.hiddenColumns;
-  grid.columns        = state.columns;
+  grid.plugins = state.plugins;
+  grid.hideColumns = state.hiddenColumns;
+  grid.columns = state.columns;
   grid.ganttDependencies = state.dependencies;
   grid.ganttCalendars = state.calendars;
   grid.ganttResources = state.resources;

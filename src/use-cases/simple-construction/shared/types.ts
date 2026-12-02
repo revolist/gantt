@@ -7,4 +7,7 @@ export interface SimpleConstructionState {
   endDate: string;
 }
 
-export const DEFAULT_PERIOD = { startDate: '2026-08-17', endDate: '2026-08-30' };
+export const DEFAULT_PERIOD = {
+  startDate: '2026-08-17',
+  endDate: '2026-08-30',
+};

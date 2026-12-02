@@ -3,9 +3,10 @@ import '@revolist/gantt/styles.css';
 import { resolveGanttEntry } from './entries';
 import type { GanttEntryFramework } from './gantt-entry';
 
-const framework: GanttEntryFramework = import.meta.env.MODE === 'development'
-  ? 'ts'
-  : import.meta.env.MODE as GanttEntryFramework;
+const framework: GanttEntryFramework =
+  import.meta.env.MODE === 'development'
+    ? 'ts'
+    : (import.meta.env.MODE as GanttEntryFramework);
 const entry = resolveGanttEntry(window.location.search);
 
 async function bootstrap() {
@@ -39,12 +40,15 @@ async function bootstrap() {
       await import('zone.js');
       const { publishFacade } = await import('@angular/compiler');
       publishFacade(globalThis);
-      document.querySelector('#app')!.innerHTML = `<${entry.angularSelector}></${entry.angularSelector}>`;
+      document.querySelector('#app')!.innerHTML =
+        `<${entry.angularSelector}></${entry.angularSelector}>`;
       const [{ bootstrapApplication }, Demo] = await Promise.all([
         import('@angular/platform-browser'),
         entry.loadAngular(),
       ]);
-      await bootstrapApplication(Demo as Parameters<typeof bootstrapApplication>[0]);
+      await bootstrapApplication(
+        Demo as Parameters<typeof bootstrapApplication>[0],
+      );
       break;
     }
     default: {

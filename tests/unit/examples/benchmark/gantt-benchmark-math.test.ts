@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { median, percentile95, roundMetric } from '../../../../src/examples/benchmark/gantt-benchmark-math';
+import {
+  median,
+  percentile95,
+  roundMetric,
+} from '../../../../src/examples/benchmark/gantt-benchmark-math';
 
 describe('benchmark aggregation', () => {
   it('calculates medians for odd and even sample counts', () => {
@@ -9,7 +13,9 @@ describe('benchmark aggregation', () => {
   });
 
   it('calculates nearest-rank p95 and stable rounding', () => {
-    expect(percentile95(Array.from({ length: 20 }, (_, index) => index + 1))).toBe(19);
+    expect(
+      percentile95(Array.from({ length: 20 }, (_, index) => index + 1)),
+    ).toBe(19);
     expect(roundMetric(12.3456)).toBe(12.35);
   });
 });

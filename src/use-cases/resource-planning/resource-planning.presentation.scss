@@ -17,9 +17,10 @@
   border-color: #d5dbd1;
   border-radius: 18px;
   background:
-    linear-gradient(90deg, rgba(74, 111, 84, .035) 1px, transparent 1px) 0 0 / 28px 100%,
+    linear-gradient(90deg, rgba(74, 111, 84, 0.035) 1px, transparent 1px) 0 0 /
+      28px 100%,
     var(--capacity-paper);
-  box-shadow: 0 18px 50px rgba(43, 58, 47, .11);
+  box-shadow: 0 18px 50px rgba(43, 58, 47, 0.11);
 
   &::before {
     position: absolute;
@@ -35,15 +36,23 @@
   }
 
   .industry-gantt-header {
-    grid-template-columns: minmax(420px, .96fr) minmax(460px, 1.04fr);
+    grid-template-columns: minmax(420px, 0.96fr) minmax(460px, 1.04fr);
     gap: 28px;
     min-height: 132px;
     padding: 18px 22px 24px 28px;
     overflow: hidden;
     border-bottom-color: #d6ddd3;
     background:
-      radial-gradient(circle at 78% -20%, rgba(103, 143, 114, .13), transparent 43%),
-      repeating-linear-gradient(0deg, transparent 0 25px, rgba(68, 101, 77, .035) 25px 26px),
+      radial-gradient(
+        circle at 78% -20%,
+        rgba(103, 143, 114, 0.13),
+        transparent 43%
+      ),
+      repeating-linear-gradient(
+        0deg,
+        transparent 0 25px,
+        rgba(68, 101, 77, 0.035) 25px 26px
+      ),
       linear-gradient(110deg, #fbfaf5, #f1f2e9);
   }
 
@@ -54,15 +63,16 @@
     left: 28px;
     height: 3px;
     border-radius: 3px;
-    background:
-      linear-gradient(90deg,
-        #4f8665 0 31%,
-        #d3a05f 31% 42%,
-        #7ca084 42% 68%,
-        #d9bb7b 68% 76%,
-        #a5b7a7 76% 100%);
+    background: linear-gradient(
+      90deg,
+      #4f8665 0 31%,
+      #d3a05f 31% 42%,
+      #7ca084 42% 68%,
+      #d9bb7b 68% 76%,
+      #a5b7a7 76% 100%
+    );
     content: '';
-    opacity: .82;
+    opacity: 0.82;
   }
 
   .industry-gantt-identity {
@@ -81,10 +91,10 @@
     border-radius: 50%;
     color: #315c45;
     background: #fbfaf5;
-    box-shadow: 0 5px 16px rgba(52, 85, 64, .13);
+    box-shadow: 0 5px 16px rgba(52, 85, 64, 0.13);
     font-size: 10px;
     font-weight: 850;
-    letter-spacing: .06em;
+    letter-spacing: 0.06em;
   }
 
   .industry-gantt-mark::after {
@@ -96,7 +106,7 @@
     border: 3px solid #fbfaf5;
     border-radius: 50%;
     background: #d0a05f;
-    box-shadow: 0 2px 7px rgba(112, 79, 41, .2);
+    box-shadow: 0 2px 7px rgba(112, 79, 41, 0.2);
     content: '';
   }
 
@@ -105,14 +115,14 @@
     color: #557061;
     font-size: 9px;
     font-weight: 800;
-    letter-spacing: .12em;
+    letter-spacing: 0.12em;
   }
 
   .industry-gantt-title {
     color: var(--capacity-ink);
     font-size: 27px;
     font-weight: 650;
-    letter-spacing: -.035em;
+    letter-spacing: -0.035em;
   }
 
   .industry-gantt-subtitle {
@@ -126,13 +136,13 @@
 
   .industry-gantt-metrics {
     position: relative;
-    grid-template-columns: 1.08fr .92fr .92fr 1fr;
+    grid-template-columns: 1.08fr 0.92fr 0.92fr 1fr;
     gap: 0;
     padding: 11px 3px 5px;
-    border: 1px solid rgba(88, 115, 93, .18);
+    border: 1px solid rgba(88, 115, 93, 0.18);
     border-radius: 12px;
-    background: rgba(255, 255, 251, .72);
-    box-shadow: 0 6px 20px rgba(51, 72, 57, .055);
+    background: rgba(255, 255, 251, 0.72);
+    box-shadow: 0 6px 20px rgba(51, 72, 57, 0.055);
   }
 
   .industry-gantt-metrics::before {
@@ -146,7 +156,7 @@
     content: 'CAPACITY BAND';
     font-size: 7px;
     font-weight: 800;
-    letter-spacing: .13em;
+    letter-spacing: 0.13em;
   }
 
   .industry-gantt-metric {
@@ -154,12 +164,14 @@
     min-height: 50px;
     padding: 8px 12px 7px;
     border: 0;
-    border-left: 1px solid rgba(83, 111, 89, .16);
+    border-left: 1px solid rgba(83, 111, 89, 0.16);
     border-radius: 0;
     background: transparent;
   }
 
-  .industry-gantt-metric:first-child { border-left: 0; }
+  .industry-gantt-metric:first-child {
+    border-left: 0;
+  }
 
   .industry-gantt-metric::after {
     position: absolute;
@@ -177,34 +189,42 @@
     font-size: 19px;
     font-variant-numeric: tabular-nums;
     font-weight: 700;
-    letter-spacing: -.025em;
+    letter-spacing: -0.025em;
   }
 
   .industry-gantt-metric__label {
     margin-top: 5px;
     color: #778278;
     font-size: 7px;
-    letter-spacing: .07em;
+    letter-spacing: 0.07em;
   }
 
-  .industry-gantt-metric--warning::after { background: #d0a05f; }
-  .industry-gantt-metric--warning .industry-gantt-metric__value { color: #9a6835; }
-  .industry-gantt-metric--positive::after { background: #4e9069; }
-  .industry-gantt-metric--positive .industry-gantt-metric__value { color: #347652; }
+  .industry-gantt-metric--warning::after {
+    background: #d0a05f;
+  }
+  .industry-gantt-metric--warning .industry-gantt-metric__value {
+    color: #9a6835;
+  }
+  .industry-gantt-metric--positive::after {
+    background: #4e9069;
+  }
+  .industry-gantt-metric--positive .industry-gantt-metric__value {
+    color: #347652;
+  }
 
   .industry-gantt-sync {
     right: 25px;
     bottom: 13px;
     color: #78837a;
     font-size: 8px;
-    letter-spacing: .025em;
+    letter-spacing: 0.025em;
   }
 
   .industry-gantt-sync__dot {
     width: 5px;
     height: 5px;
     background: #57916c;
-    box-shadow: 0 0 0 3px rgba(87, 145, 108, .11);
+    box-shadow: 0 0 0 3px rgba(87, 145, 108, 0.11);
   }
 
   .industry-gantt-toolbar {
@@ -212,14 +232,14 @@
     gap: 8px;
     padding: 7px 14px 7px 20px;
     border-bottom-color: #dfe3da;
-    background: rgba(251, 250, 245, .94);
+    background: rgba(251, 250, 245, 0.94);
   }
 
   .industry-gantt-toolbar__label {
     color: #445e4e;
     font-size: 11px;
     font-weight: 720;
-    letter-spacing: .01em;
+    letter-spacing: 0.01em;
   }
 
   .industry-gantt-toolbar__label::before {
@@ -250,7 +270,7 @@
   }
 
   .industry-gantt-toggle {
-    letter-spacing: .015em;
+    letter-spacing: 0.015em;
   }
 
   .industry-gantt-grid,
@@ -261,12 +281,12 @@
     border: 1px solid #d0d4e4;
     border-radius: 0 0 10px 10px;
     background: #fff;
-    box-shadow: 0 7px 18px rgba(50, 51, 56, .07);
+    box-shadow: 0 7px 18px rgba(50, 51, 56, 0.07);
   }
 
   revo-grid.gantt-plugin {
     --revo-grid-primary: #0073ea;
-    --revo-grid-primary-transparent: rgba(0, 115, 234, .12);
+    --revo-grid-primary-transparent: rgba(0, 115, 234, 0.12);
     --revo-grid-background: #fff;
     --revo-grid-foreground: #323338;
     --revo-grid-divider: #d0d4e4;
@@ -279,9 +299,10 @@
     --revo-grid-header-hover-bg: #eef0f6;
     --revo-grid-cell-border: #e6e9ef;
     --revo-grid-cell-vertical-border: #dfe3ec;
-    --revo-grid-focused-bg: rgba(0, 115, 234, .06);
+    --revo-grid-focused-bg: rgba(0, 115, 234, 0.06);
     --revo-grid-row-hover: #f5f6f8;
-    --revo-grid-font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --revo-grid-font-family:
+      Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     --revo-grid-font-size: 11px;
     --revo-grid-header-font-size: 10px;
     --revo-grid-header-font-weight: 650;
@@ -294,12 +315,12 @@
     --gantt-header-tick-bg: #fff;
     --gantt-text-strong: #323338;
     --gantt-text-muted: #676879;
-    --gantt-non-working-bg: rgba(103, 104, 121, .045);
+    --gantt-non-working-bg: rgba(103, 104, 121, 0.045);
     --gantt-project-line: #0073ea;
-    --gantt-header-task-interaction-range-bg: rgba(0, 115, 234, .13);
+    --gantt-header-task-interaction-range-bg: rgba(0, 115, 234, 0.13);
     --gantt-resource-load-bg: #0073ea;
     --gantt-resource-load-over-bg: #e2445c;
-    --gantt-resource-capacity-line: rgba(0, 115, 234, .58);
+    --gantt-resource-capacity-line: rgba(0, 115, 234, 0.58);
   }
 
   revogr-header .rgHeaderCell {
@@ -323,13 +344,15 @@
 
   .gantt-header-task-interaction-range {
     border-bottom: 2px solid #0073ea;
-    box-shadow: inset 0 0 0 1px rgba(0, 115, 234, .08);
+    box-shadow: inset 0 0 0 1px rgba(0, 115, 234, 0.08);
   }
 
   .gantt-background__project-line {
     width: 3px;
-    opacity: .52;
-    box-shadow: 0 0 0 1px rgba(0, 115, 234, .09), 0 0 10px rgba(0, 115, 234, .14);
+    opacity: 0.52;
+    box-shadow:
+      0 0 0 1px rgba(0, 115, 234, 0.09),
+      0 0 10px rgba(0, 115, 234, 0.14);
   }
 
   .gantt-resource-name-cell {
@@ -419,22 +442,24 @@
     height: 29px !important;
     border-radius: 2px 2px 0 0;
     background: #0073ea;
-    box-shadow: inset 0 0 0 1px rgba(0, 81, 166, .14);
+    box-shadow: inset 0 0 0 1px rgba(0, 81, 166, 0.14);
   }
 
   .gantt-resource-load--overallocated {
     background: #e2445c;
-    box-shadow: inset 0 0 0 1px #c9354d, 0 -1px 0 rgba(226, 68, 92, .2);
+    box-shadow:
+      inset 0 0 0 1px #c9354d,
+      0 -1px 0 rgba(226, 68, 92, 0.2);
   }
 
   .gantt-resource-capacity-line {
-    border-top: 2px dashed rgba(0, 115, 234, .58);
+    border-top: 2px dashed rgba(0, 115, 234, 0.58);
   }
 
   .gantt-resource-load__label {
     font-size: 10px;
     font-weight: 750;
-    text-shadow: 0 1px 1px rgba(0, 50, 102, .28);
+    text-shadow: 0 1px 1px rgba(0, 50, 102, 0.28);
   }
 }
 
@@ -453,30 +478,80 @@
   .industry-gantt-header {
     border-bottom-color: #3a4b3e;
     background:
-      radial-gradient(circle at 78% -20%, rgba(91, 142, 106, .15), transparent 43%),
-      repeating-linear-gradient(0deg, transparent 0 25px, rgba(171, 199, 178, .025) 25px 26px),
+      radial-gradient(
+        circle at 78% -20%,
+        rgba(91, 142, 106, 0.15),
+        transparent 43%
+      ),
+      repeating-linear-gradient(
+        0deg,
+        transparent 0 25px,
+        rgba(171, 199, 178, 0.025) 25px 26px
+      ),
       linear-gradient(110deg, #1d2820, #19241c);
   }
 
-  .industry-gantt-mark { border-color: #344d3c; border-top-color: #72a483; border-right-color: #547d62; color: #cfe2d2; background: #202c23; }
-  .industry-gantt-mark::after { border-color: #202c23; }
-  .industry-gantt-title { color: #edf3ed; }
-  .industry-gantt-product { color: #b4cfbd; }
-  .industry-gantt-subtitle, .industry-gantt-sync { color: #9aaa9d; }
-  .industry-gantt-metrics { border-color: #415244; background: rgba(30, 42, 33, .86); }
-  .industry-gantt-metrics::before { color: #a7b5aa; background: #1c281f; }
-  .industry-gantt-metric { border-left-color: #405044; }
-  .industry-gantt-metric__label { color: #9ba99e; }
-  .industry-gantt-metric__value { color: #c9ded0; }
-  .industry-gantt-metric--warning .industry-gantt-metric__value { color: #e8c28f; }
-  .industry-gantt-metric--positive .industry-gantt-metric__value { color: #9ed8b2; }
-  .industry-gantt-toolbar { border-bottom-color: #3b4b3f; background: #1b261e; }
-  .industry-gantt-toolbar__label { color: #c3d3c7; }
-  .industry-gantt-toolbar__legend { color: #c0a87e; }
-  .industry-gantt-grid, revo-grid { border-color: #454651; background: #1f1f24; }
+  .industry-gantt-mark {
+    border-color: #344d3c;
+    border-top-color: #72a483;
+    border-right-color: #547d62;
+    color: #cfe2d2;
+    background: #202c23;
+  }
+  .industry-gantt-mark::after {
+    border-color: #202c23;
+  }
+  .industry-gantt-title {
+    color: #edf3ed;
+  }
+  .industry-gantt-product {
+    color: #b4cfbd;
+  }
+  .industry-gantt-subtitle,
+  .industry-gantt-sync {
+    color: #9aaa9d;
+  }
+  .industry-gantt-metrics {
+    border-color: #415244;
+    background: rgba(30, 42, 33, 0.86);
+  }
+  .industry-gantt-metrics::before {
+    color: #a7b5aa;
+    background: #1c281f;
+  }
+  .industry-gantt-metric {
+    border-left-color: #405044;
+  }
+  .industry-gantt-metric__label {
+    color: #9ba99e;
+  }
+  .industry-gantt-metric__value {
+    color: #c9ded0;
+  }
+  .industry-gantt-metric--warning .industry-gantt-metric__value {
+    color: #e8c28f;
+  }
+  .industry-gantt-metric--positive .industry-gantt-metric__value {
+    color: #9ed8b2;
+  }
+  .industry-gantt-toolbar {
+    border-bottom-color: #3b4b3f;
+    background: #1b261e;
+  }
+  .industry-gantt-toolbar__label {
+    color: #c3d3c7;
+  }
+  .industry-gantt-toolbar__legend {
+    color: #c0a87e;
+  }
+  .industry-gantt-grid,
+  revo-grid {
+    border-color: #454651;
+    background: #1f1f24;
+  }
   revo-grid.gantt-plugin {
     --revo-grid-primary: #579bfc;
-    --revo-grid-primary-transparent: rgba(87, 155, 252, .14);
+    --revo-grid-primary-transparent: rgba(87, 155, 252, 0.14);
     --revo-grid-background: #1f1f24;
     --revo-grid-foreground: #f5f6f8;
     --revo-grid-divider: #454651;
@@ -489,7 +564,7 @@
     --revo-grid-header-hover-bg: #34353d;
     --revo-grid-cell-border: #34353d;
     --revo-grid-cell-vertical-border: #454651;
-    --revo-grid-focused-bg: rgba(87, 155, 252, .1);
+    --revo-grid-focused-bg: rgba(87, 155, 252, 0.1);
     --revo-grid-row-hover: #292a30;
     --gantt-border-color-soft: #34353d;
     --gantt-border-color-strong: #454651;
@@ -498,25 +573,54 @@
     --gantt-header-tick-bg: #1f1f24;
     --gantt-text-strong: #f5f6f8;
     --gantt-text-muted: #c5c7d0;
-    --gantt-non-working-bg: rgba(255, 255, 255, .025);
+    --gantt-non-working-bg: rgba(255, 255, 255, 0.025);
     --gantt-project-line: #579bfc;
-    --gantt-header-task-interaction-range-bg: rgba(87, 155, 252, .16);
+    --gantt-header-task-interaction-range-bg: rgba(87, 155, 252, 0.16);
     --gantt-resource-load-bg: #579bfc;
     --gantt-resource-load-over-bg: #ff5a72;
-    --gantt-resource-capacity-line: rgba(87, 155, 252, .64);
+    --gantt-resource-capacity-line: rgba(87, 155, 252, 0.64);
   }
 
-  .gantt-header-cell--top { color: #f5f6f8; background: #292a30; }
-  .gantt-header-cell--leaf { color: #c5c7d0; background: #1f1f24; }
-  .gantt-header-task-interaction-range { border-bottom-color: #579bfc; }
-  .gantt-resource-name-cell { color: #f5f6f8; }
-  .gantt-resource-name-avatar { border-color: #1f1f24; box-shadow: 0 0 0 1px #676879; }
-  .capacity-resource-role { color: #c5c7d0; }
-  .capacity-resource-capacity, .capacity-resource-load { color: #9bc8ff; background: transparent; }
-  .capacity-resource-load--conversation { color: #ffb3c0; background: transparent; }
-  .gantt-resource-load { background: #579bfc; }
-  .gantt-resource-load--overallocated { background: #ff5a72; box-shadow: inset 0 0 0 1px #df455d; }
-  .gantt-resource-capacity-line { border-top-color: rgba(87, 155, 252, .64); }
+  .gantt-header-cell--top {
+    color: #f5f6f8;
+    background: #292a30;
+  }
+  .gantt-header-cell--leaf {
+    color: #c5c7d0;
+    background: #1f1f24;
+  }
+  .gantt-header-task-interaction-range {
+    border-bottom-color: #579bfc;
+  }
+  .gantt-resource-name-cell {
+    color: #f5f6f8;
+  }
+  .gantt-resource-name-avatar {
+    border-color: #1f1f24;
+    box-shadow: 0 0 0 1px #676879;
+  }
+  .capacity-resource-role {
+    color: #c5c7d0;
+  }
+  .capacity-resource-capacity,
+  .capacity-resource-load {
+    color: #9bc8ff;
+    background: transparent;
+  }
+  .capacity-resource-load--conversation {
+    color: #ffb3c0;
+    background: transparent;
+  }
+  .gantt-resource-load {
+    background: #579bfc;
+  }
+  .gantt-resource-load--overallocated {
+    background: #ff5a72;
+    box-shadow: inset 0 0 0 1px #df455d;
+  }
+  .gantt-resource-capacity-line {
+    border-top-color: rgba(87, 155, 252, 0.64);
+  }
 }
 
 @media (max-width: 900px) {
@@ -526,7 +630,11 @@
       min-height: 118px;
     }
 
-    .industry-gantt-metrics { display: none; }
-    .industry-gantt-toolbar__legend { display: none; }
+    .industry-gantt-metrics {
+      display: none;
+    }
+    .industry-gantt-toolbar__legend {
+      display: none;
+    }
   }
 }

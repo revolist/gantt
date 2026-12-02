@@ -14,7 +14,9 @@ export const GANTT_BIG_DATA_CALENDAR_ID = 'gantt-big-data-calendar';
 const PROJECT_DAY_COUNT = 90;
 const MAX_TASK_DURATION_DAYS = 7;
 const TASK_START_DAY_COUNT = PROJECT_DAY_COUNT - MAX_TASK_DURATION_DAYS + 1;
-const TASKS_PER_START_DAY = Math.ceil(GANTT_BIG_DATA_TASK_COUNT / TASK_START_DAY_COUNT);
+const TASKS_PER_START_DAY = Math.ceil(
+  GANTT_BIG_DATA_TASK_COUNT / TASK_START_DAY_COUNT,
+);
 const DAY_IN_MS = 24 * 60 * 60 * 1_000;
 
 export const ganttBigDataConfig = {
@@ -29,14 +31,16 @@ export const ganttBigDataConfig = {
   zoomPreset: 'day-week',
 } satisfies GanttPluginConfig;
 
-export const ganttBigDataCalendars: CalendarEntity[] = [{
-  id: GANTT_BIG_DATA_CALENDAR_ID,
-  name: 'Every day',
-  timeZone: 'UTC',
-  workingDays: [1, 2, 3, 4, 5, 6, 7],
-  holidays: [],
-  hoursPerDay: 8,
-}];
+export const ganttBigDataCalendars: CalendarEntity[] = [
+  {
+    id: GANTT_BIG_DATA_CALENDAR_ID,
+    name: 'Every day',
+    timeZone: 'UTC',
+    workingDays: [1, 2, 3, 4, 5, 6, 7],
+    holidays: [],
+    hoursPerDay: 8,
+  },
+];
 
 export interface GanttBigDataSet {
   readonly tasks: GanttTaskSourceRow[];
@@ -44,8 +48,9 @@ export interface GanttBigDataSet {
 }
 
 export const GANTT_BIG_DATA_DEPENDENCY_COUNT =
-  (GANTT_BIG_DATA_TASK_COUNT - TASK_START_DAY_COUNT)
-  + (GANTT_BIG_DATA_TASK_COUNT - TASKS_PER_START_DAY);
+  GANTT_BIG_DATA_TASK_COUNT -
+  TASK_START_DAY_COUNT +
+  (GANTT_BIG_DATA_TASK_COUNT - TASKS_PER_START_DAY);
 
 export function createGanttBigDataSet(): GanttBigDataSet {
   const tasks: GanttTaskSourceRow[] = [];
@@ -60,11 +65,17 @@ export function createGanttBigDataSet(): GanttBigDataSet {
       id: taskId(index),
       name: `Task ${taskNumber.toLocaleString('en-US')}`,
       startDate: addUtcDays(GANTT_BIG_DATA_PROJECT_START, startDay),
-      endDate: addUtcDays(GANTT_BIG_DATA_PROJECT_START, startDay + duration - 1),
+      endDate: addUtcDays(
+        GANTT_BIG_DATA_PROJECT_START,
+        startDay + duration - 1,
+      ),
       calendarId: GANTT_BIG_DATA_CALENDAR_ID,
     });
 
-    if (index > 0 && startDay === Math.floor((index - 1) / TASKS_PER_START_DAY)) {
+    if (
+      index > 0 &&
+      startDay === Math.floor((index - 1) / TASKS_PER_START_DAY)
+    ) {
       dependencies.push({
         id: `dependency-lane-${index}`,
         predecessorTaskId: taskId(index - 1),
