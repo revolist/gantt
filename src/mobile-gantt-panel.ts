@@ -4,9 +4,14 @@ export function configureMobileGanttPanel(
 ): () => void {
   if (!window.matchMedia('(max-width: 650px)').matches) return () => {};
   let pending = false;
+  let retry = false;
   let disposed = false;
   const adjust = async () => {
-    if (pending || disposed) return;
+    if (disposed) return;
+    if (pending) {
+      retry = true;
+      return;
+    }
     pending = true;
     try {
       const plugins = await grid.getPlugins();
@@ -36,13 +41,14 @@ export function configureMobileGanttPanel(
       // A grid can be removed while a view switch is in progress.
     } finally {
       pending = false;
+      if (retry && !disposed) {
+        retry = false;
+        void adjust();
+      }
     }
   };
   grid.addEventListener('aftergridrender', adjust);
-  void grid
-    .componentOnReady()
-    .then(adjust)
-    .catch(() => undefined);
+  void adjust();
   return () => {
     disposed = true;
     grid.removeEventListener('aftergridrender', adjust);
