@@ -5,7 +5,7 @@ import {
   isGanttAddTaskRow,
 } from '@revolist/gantt';
 import { getShowcaseTaskIcon } from './gantt-showcase-icons';
-import './gantt-showcase-columns.css';
+import './gantt-showcase-columns.scss';
 
 const SHOWCASE_TAG_TONES: Record<string, string> = {
   Backend: 'red',
