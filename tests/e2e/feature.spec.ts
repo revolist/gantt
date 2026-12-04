@@ -321,3 +321,37 @@ test('simple-construction mounts with its Gantt bindings', async ({ page }) => {
   });
   expect(errors).toEqual([]);
 });
+
+test('simple construction shows stable days and uses the shared calendar', async ({
+  page,
+}) => {
+  await page.goto('/?use-case=simple-construction');
+  const grid = page.locator('revo-grid').first();
+  await expect(grid.locator('.gantt-bar').first()).toBeVisible({
+    timeout: 20_000,
+  });
+  const durations = () =>
+    grid.evaluate(async (element) =>
+      ((await (element as HTMLRevoGridElement).getSource()) as any[])
+        .slice(0, 3)
+        .map((row) => row.formattedDuration),
+    );
+  await expect.poll(durations).toEqual(['362 days', '12 days', '1 day']);
+  await page.locator('button[title="Show only Riverbank Apartments"]').click();
+  await page.getByRole('button', { name: 'Look-Ahead', exact: true }).click();
+  const start = page.getByRole('button', { name: 'Choose start date' });
+  await start.click();
+  await expect(start).toHaveAttribute('aria-expanded', 'true');
+  await start.click();
+  await expect(start).toHaveAttribute('aria-expanded', 'false');
+  await start.click();
+  await page
+    .getByRole('dialog', { name: 'Start date' })
+    .locator('[data-calendar-date="2026-08-20"]')
+    .click();
+  await expect(page.getByRole('textbox', { name: 'Start date' })).toHaveValue(
+    '2026-08-20',
+  );
+  await expect(page.locator('input[type="date"]')).toHaveCount(0);
+  await expect.poll(durations).toEqual(['362 days', '12 days', '1 day']);
+});

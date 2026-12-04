@@ -45,22 +45,22 @@
           v-if="view === 'lookahead'"
           class="construction-fabrication__command-actions"
         >
-          <label class="construction-fabrication__control-group"
-            >Start
-            <input
-              v-rv-control
+          <label class="construction-fabrication__control-group">
+            Start
+            <DatePicker
               v-model="startDate"
-              class="construction-fabrication__select"
-              type="date"
-          /></label>
-          <label class="construction-fabrication__control-group"
-            >Finish
-            <input
-              v-rv-control
+              label="Start date"
+              open-label="Choose start date"
+            />
+          </label>
+          <label class="construction-fabrication__control-group">
+            Finish
+            <DatePicker
               v-model="endDate"
-              class="construction-fabrication__select"
-              type="date"
-          /></label>
+              label="Finish date"
+              open-label="Choose finish date"
+            />
+          </label>
         </div>
       </div>
 
@@ -96,6 +96,7 @@
 
 <script setup lang="ts">
 import { vRvControl } from '@revolist/ui/vue-control';
+import { DatePicker } from '@revolist/ui/vue';
 import '@revolist/ui/styles.css';
 import { computed, ref } from 'vue';
 import RevoGrid from '@revolist/vue3-datagrid';

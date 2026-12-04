@@ -1,7 +1,10 @@
 import '@revolist/ui/styles.css';
 import { UiControlDirective } from '@revolist/ui/angular-control';
+import { DatePicker } from '@revolist/ui/angular/date-picker';
 import {
+  ChangeDetectorRef,
   Component,
+  inject,
   ElementRef,
   ViewChild,
   ViewEncapsulation,
@@ -21,7 +24,7 @@ import {
 @Component({
   selector: 'simple-construction-gantt',
   standalone: true,
-  imports: [UiControlDirective, RevoGrid],
+  imports: [UiControlDirective, DatePicker, RevoGrid],
   encapsulation: ViewEncapsulation.None,
   styleUrls: ['./simple-construction.scss'],
   template: `
@@ -73,24 +76,24 @@ import {
           }
           @if (view === 'lookahead') {
             <div class="construction-fabrication__command-actions">
-              <label class="construction-fabrication__control-group"
-                >Start
-                <input
-                  rvControl
-                  class="construction-fabrication__select"
-                  type="date"
-                  [value]="startDate"
-                  (change)="setStartDate($event)"
-              /></label>
-              <label class="construction-fabrication__control-group"
-                >Finish
-                <input
-                  rvControl
-                  class="construction-fabrication__select"
-                  type="date"
-                  [value]="endDate"
-                  (change)="setEndDate($event)"
-              /></label>
+              <label class="construction-fabrication__control-group">
+                Start
+                <rv-date-picker
+                  label="Start date"
+                  openLabel="Choose start date"
+                  [value]="$any(startDate)"
+                  (valueChange)="setStartDate($event)"
+                />
+              </label>
+              <label class="construction-fabrication__control-group">
+                Finish
+                <rv-date-picker
+                  label="Finish date"
+                  openLabel="Choose finish date"
+                  [value]="$any(endDate)"
+                  (valueChange)="setEndDate($event)"
+                />
+              </label>
             </div>
           }
         </div>
@@ -124,6 +127,7 @@ import {
   `,
 })
 export class SimpleConstructionGanttComponent {
+  private readonly changeDetector = inject(ChangeDetectorRef);
   @ViewChild('grid', { read: ElementRef })
   private gridElement?: ElementRef<HTMLRevoGridElement>;
   readonly rows = createConstructionRows();
@@ -188,13 +192,13 @@ export class SimpleConstructionGanttComponent {
     this.refresh();
   }
 
-  setStartDate(event: Event) {
-    this.startDate = (event.target as HTMLInputElement).value;
+  setStartDate(value: string | undefined) {
+    this.startDate = value ?? '';
     this.refresh();
   }
 
-  setEndDate(event: Event) {
-    this.endDate = (event.target as HTMLInputElement).value;
+  setEndDate(value: string | undefined) {
+    this.endDate = value ?? '';
     this.refresh();
   }
 
@@ -217,5 +221,6 @@ export class SimpleConstructionGanttComponent {
   }
   private refresh() {
     this.bindings = this.createBindings();
+    this.changeDetector.markForCheck();
   }
 }
