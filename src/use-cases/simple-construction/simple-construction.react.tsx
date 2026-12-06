@@ -1,9 +1,7 @@
 import '@revolist/ui/styles.css';
-import {
-  ButtonControl as UiButton,
-  Input as UiInput,
-} from '@revolist/ui/react-control';
+import { ButtonControl as UiButton } from '@revolist/ui/react-control';
 import React, { useMemo, useRef, useState } from 'react';
+import { DatePicker } from '@revolist/ui/react';
 import { RevoGrid } from '@revolist/react-datagrid';
 import { createConstructionRows, rootName } from './shared/data';
 import { applyProjectKeepOnlyFilter } from './shared/filters';
@@ -115,21 +113,21 @@ export default function SimpleConstructionGantt() {
           {view === 'lookahead' && (
             <div className="construction-fabrication__command-actions">
               <label className="construction-fabrication__control-group">
-                Start{' '}
-                <UiInput
-                  className="construction-fabrication__select"
-                  type="date"
-                  value={startDate}
-                  onChange={(event) => setStartDate(event.target.value)}
+                Start
+                <DatePicker
+                  label="Start date"
+                  openLabel="Choose start date"
+                  value={startDate as `${number}-${number}-${number}`}
+                  onChange={(value) => setStartDate(value ?? '')}
                 />
               </label>
               <label className="construction-fabrication__control-group">
-                Finish{' '}
-                <UiInput
-                  className="construction-fabrication__select"
-                  type="date"
-                  value={endDate}
-                  onChange={(event) => setEndDate(event.target.value)}
+                Finish
+                <DatePicker
+                  label="Finish date"
+                  openLabel="Choose finish date"
+                  value={endDate as `${number}-${number}-${number}`}
+                  onChange={(value) => setEndDate(value ?? '')}
                 />
               </label>
             </div>

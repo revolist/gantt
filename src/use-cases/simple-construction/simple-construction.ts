@@ -1,5 +1,8 @@
 import { controlAttributes, createControl } from '@revolist/ui';
 import '@revolist/ui/styles.css';
+import { DatePicker } from '@revolist/ui/preact';
+import { h } from 'preact';
+import { renderPreactInto } from '@revolist/ui/preact-mount';
 import { currentTheme } from '../../theme';
 import { defineCustomElements } from '@revolist/revogrid/loader';
 import { createConstructionRows, rootName } from './shared/data';
@@ -50,23 +53,39 @@ export function load(parentSelector: string): (() => void) | undefined {
   filterTags.setAttribute('aria-label', 'Active filters');
   const dates = document.createElement('div');
   dates.className = 'construction-fabrication__command-actions';
-  const start = createControl(document, 'input');
-  const finish = createControl(document, 'input');
-  for (const input of [start, finish]) {
-    input.type = 'date';
-    input.className = 'construction-fabrication__select';
-  }
-  start.value = state.startDate;
-  finish.value = state.endDate;
-  start.addEventListener('change', () => {
-    state.startDate = start.value;
-    update();
-  });
-  finish.addEventListener('change', () => {
-    state.endDate = finish.value;
-    update();
-  });
+  const start = document.createElement('span');
+  const finish = document.createElement('span');
   dates.append('Start ', start, ' Finish ', finish);
+  function renderDates() {
+    const picker = (
+      label: string,
+      value: string,
+      change: (date: string) => void,
+    ) =>
+      h(DatePicker, {
+        label: `${label} date`,
+        openLabel: `Choose ${label.toLowerCase()} date`,
+        value: (value || undefined) as
+          | `${number}-${number}-${number}`
+          | undefined,
+        disabled: state.view !== 'lookahead',
+        onChange: (date) => change(date ?? ''),
+      });
+    renderPreactInto(
+      start,
+      picker('Start', state.startDate, (date) => {
+        state.startDate = date;
+        update();
+      }),
+    );
+    renderPreactInto(
+      finish,
+      picker('Finish', state.endDate, (date) => {
+        state.endDate = date;
+        update();
+      }),
+    );
+  }
   tabs.append(lookAhead);
   deck.append(filterTags, tabs, dates);
   const grid = document.createElement('revo-grid') as HTMLRevoGridElement;
@@ -143,6 +162,7 @@ export function load(parentSelector: string): (() => void) | undefined {
       }
     }
     dates.hidden = state.view !== 'lookahead';
+    renderDates();
     tabs.hidden = !state.rootId;
     lookAhead.classList.add('rv-choice-chip');
     lookAhead.setAttribute('aria-pressed', String(state.view === 'lookahead'));
@@ -168,5 +188,9 @@ export function load(parentSelector: string): (() => void) | undefined {
   // Source is assigned last so the custom element receives its Gantt configuration first.
   grid.source = rows;
   update();
-  return () => shell.remove();
+  return () => {
+    renderPreactInto(start, null);
+    renderPreactInto(finish, null);
+    shell.remove();
+  };
 }

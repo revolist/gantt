@@ -20,6 +20,13 @@ describe('simple construction Gantt filters', () => {
     ).toBeGreaterThan(0);
   });
 
+  it('declares numeric source durations in days', () => {
+    expect(rows.every((row) => row.durationUnit === 'day')).toBe(true);
+    expect(
+      rows.find((row) => row.name === 'Subcontract executed')?.duration,
+    ).toBe(1);
+  });
+
   it('starts with three root projects and every task in one source', () => {
     expect(rows.filter((row) => row.parentId == null)).toHaveLength(3);
     expect(rows.some((row) => row.source === 'lookahead')).toBe(true);

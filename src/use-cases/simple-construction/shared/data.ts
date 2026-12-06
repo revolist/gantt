@@ -22,13 +22,15 @@ export function createConstructionRows(): ConstructionTask[] {
     {
       ...projectRow(project),
       duration: durationDays(project.startDate, project.endDate),
+      durationUnit: 'day',
     },
     ...constructionTasks
       .filter((task) => task.projectRef === project.projectRef)
       .map((task) => ({
         ...task,
-        // Numeric input uses the Gantt project's default working-day unit.
+        // Declare the unit so numeric values are interpreted as days.
         duration: task.duration ?? durationDays(task.startDate, task.endDate),
+        durationUnit: 'day',
       })),
   ]);
 }

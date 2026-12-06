@@ -1,14 +1,24 @@
 import { defineConfig, transformWithOxc } from 'vite';
+import { optionalPdf } from './vite.optional-pdf';
 import angular from '@analogjs/vite-plugin-angular';
 import react from '@vitejs/plugin-react';
 import vue from '@vitejs/plugin-vue';
 
 export default defineConfig(({ mode }) => ({
   base: './',
+  optimizeDeps: {
+    exclude: [
+      '@revolist/ui/preact',
+      '@revolist/ui/preact-mount',
+      '@revolist/ui/react',
+      '@revolist/ui/vue',
+    ],
+  },
   resolve: {
     ...(mode === 'angular' ? { mainFields: ['module'] } : {}),
   },
   plugins: [
+    optionalPdf(),
     ...(mode === 'angular'
       ? [
           {
