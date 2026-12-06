@@ -1,4 +1,4 @@
-import '../demo-host.css';
+import '../demo-host.scss';
 import '@revolist/gantt/styles.css';
 import { resolveGanttEntry } from './entries';
 import type { GanttEntryFramework } from './gantt-entry';

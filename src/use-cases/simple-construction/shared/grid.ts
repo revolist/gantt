@@ -45,7 +45,7 @@ function createSimpleColumns(
         h,
         'button',
         {
-          class: 'construction-simple__project-link',
+          class: 'rv-btn-ghost construction-simple__project-link',
           title: `Show only ${model.name}`,
           onClick: (event: Event) => {
             event.stopPropagation();

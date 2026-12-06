@@ -50,13 +50,13 @@
     "@angular/core": "22.2.0",
     "@angular/platform-browser": "22.2.0",
     "@angular/platform-browser-dynamic": "22.2.0",
-    "@revolist/angular-datagrid": "4.32.4",
-    "@revolist/react-datagrid": "4.32.4",
-    "@revolist/revogrid": "4.32.4",
+    "@revolist/angular-datagrid": "4.32.5",
+    "@revolist/react-datagrid": "4.32.5",
+    "@revolist/revogrid": "4.32.5",
     "@fortawesome/fontawesome-free": "7.3.1",
-    "@revolist/gantt": "npm:@revolist/gantt-trial@4.4.5",
-    "@revolist/revogrid-pro": "npm:@revolist/rv-pro-trial@4.4.5",
-    "@revolist/vue3-datagrid": "4.32.4",
+    "@revolist/gantt": "npm:@revolist/gantt-trial@4.5.2",
+    "@revolist/revogrid-pro": "npm:@revolist/rv-pro-trial@4.5.2",
+    "@revolist/vue3-datagrid": "4.32.5",
     "@revolist/revogrid-column-date": "^3.1.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
@@ -64,7 +64,7 @@
     "tslib": "2.8.1",
     "vue": "3.5.40",
     "zone.js": "0.15.1",
-    "@revolist/ui": "4.4.3",
+    "@revolist/ui": "4.5.2",
     "preact": "10.29.1"
   },
   "devDependencies": {
@@ -87,7 +87,7 @@
   },
   "pnpm": {
     "overrides": {
-      "@revolist/revogrid": "4.32.4"
+      "@revolist/revogrid": "4.32.5"
     }
   }
 }
