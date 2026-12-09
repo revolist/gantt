@@ -8,6 +8,7 @@ import {
   SHOWCASE_GANTT_CONFIG,
 } from './data/gantt-project-data';
 import { showcaseTaskBarColor } from './gantt-showcase-appearance';
+import { showcaseViewOptions } from './gantt-showcase-view-options';
 
 export function createShowcaseConfig(): GanttPluginConfig {
   return {
@@ -42,5 +43,6 @@ export function createShowcaseToolbarOptions(): Omit<GanttToolbarOptions, 'grid'
       visible: defaultVisible,
     })),
     controls: { baseline: true },
+    slots: { 'viewTimeline.after': showcaseViewOptions },
   };
 }

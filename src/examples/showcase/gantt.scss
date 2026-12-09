@@ -62,16 +62,27 @@
   color: var(--rv-ui-text-muted);
 }
 
+.gantt-showcase-view-options {
+  display: grid;
+  gap: 8px;
+  inline-size: 100%;
+  min-inline-size: 0;
+  box-sizing: border-box;
+  padding: 8px 10px 0;
+}
+
 .gantt-showcase-label-placement {
+  display: grid;
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.gantt-showcase-task-navigation {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
-  padding: 8px 10px;
-
-  .rv-select {
-    min-inline-size: 112px;
-  }
+  min-block-size: 36px;
+  cursor: pointer;
 }
 
 revo-grid.gantt-showcase-grid {

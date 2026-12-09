@@ -2,6 +2,7 @@
 import type {
   AssignmentEntity,
   BaselineSnapshot,
+  BaselineTaskSnapshot,
   DependencyEntity,
   GanttPluginConfig,
   GanttTaskSourceRow,
@@ -521,17 +522,40 @@ export const SHOWCASE_ASSIGNMENTS: AssignmentEntity[] = [
   },
 ];
 
+const REVISED_LAUNCH_DATES: Partial<
+  Record<string, Pick<BaselineTaskSnapshot, 'startDate' | 'endDate'>>
+> = {
+  backend: { startDate: '2026-04-08', endDate: '2026-04-20' },
+  qa: { startDate: '2026-04-22', endDate: '2026-05-20' },
+  'test-plan': { startDate: '2026-04-22', endDate: '2026-04-26' },
+  'unit-tests': { startDate: '2026-04-26', endDate: '2026-05-06' },
+  'integration-tests': { startDate: '2026-05-04', endDate: '2026-05-14' },
+};
+
+const approvedLaunchTasks: BaselineTaskSnapshot[] = SHOWCASE_TASKS.map(
+  (task) => ({
+    taskId: task.id,
+    startDate: task.startDate,
+    endDate: task.endDate ?? task.startDate,
+    duration: Number(task.duration) * SHOWCASE_HOURS_PER_DAY,
+    progressPercent: 0,
+  }),
+);
+
 export const SHOWCASE_BASELINES: BaselineSnapshot[] = [
   {
     id: 'showcase-approved',
     name: 'Approved launch plan',
     capturedAt: '2026-04-01T08:00:00Z',
-    tasks: SHOWCASE_TASKS.map((task) => ({
-      taskId: task.id,
-      startDate: task.startDate,
-      endDate: task.endDate ?? task.startDate,
-      duration: Number(task.duration) * SHOWCASE_HOURS_PER_DAY,
-      progressPercent: 0,
+    tasks: approvedLaunchTasks,
+  },
+  {
+    id: 'showcase-revised',
+    name: 'Revised launch plan',
+    capturedAt: '2026-04-03T08:00:00Z',
+    tasks: approvedLaunchTasks.map((task) => ({
+      ...task,
+      ...REVISED_LAUNCH_DATES[task.taskId],
     })),
   },
 ];
