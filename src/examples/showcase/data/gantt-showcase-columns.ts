@@ -106,6 +106,10 @@ export const SHOWCASE_COLUMNS_POLISHED: ColumnRegular[] = [
     ...createDefaultTaskTableColumn('duration'),
     name: 'Dur',
     size: 90,
+    excelExport: {
+      columnProperties: () => 'Duration',
+      cellProperties: ({ model }) => model.formattedDuration ?? null,
+    },
     cellProperties: showcaseCellProperties,
   },
 ];

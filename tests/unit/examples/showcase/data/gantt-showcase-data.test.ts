@@ -96,6 +96,27 @@ describe('Gantt showcase data', () => {
     expect(SHOWCASE_DEFAULT_HIDDEN).toContain('wbs');
   });
 
+  it('exports task durations with the units shown in the grid', async () => {
+    const { SHOWCASE_COLUMNS_WITH_COMPLETION } = await loadShowcaseData();
+    const exportCell = SHOWCASE_COLUMNS_WITH_COMPLETION.find(
+      (column) => column.prop === 'duration',
+    )?.excelExport?.cellProperties;
+    expect(exportCell).toBeDefined();
+
+    const cases = [
+      [104, '13 days'],
+      [144, '18 days'],
+      [32, '4 days'],
+    ] as const;
+    for (const [value, formattedDuration] of cases) {
+      expect(
+        exportCell?.({ value, model: { formattedDuration } } as Parameters<
+          NonNullable<typeof exportCell>
+        >[0]),
+      ).toBe(formattedDuration);
+    }
+  });
+
   it('adds the finished task-bar class only for completed rows', async () => {
     const { renderShowcaseTaskBarColor } = await loadShowcaseData();
 
