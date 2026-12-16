@@ -204,3 +204,46 @@ test('dragging a Board card updates Gantt and a rejected move stays put', async 
   });
   await expect(row.getByRole('gridcell', { name: /^Active/ })).toBeVisible();
 });
+
+test('saving Gantt workflow status moves the same card between Board lanes', async ({
+  page,
+}) => {
+  const operation = 'Machine pump housings';
+  const gantt = page.locator('revo-grid.erp-cockpit-gantt');
+  const board = page.locator('revo-grid.erp-cockpit-board');
+  const card = board.locator('[data-kanban-card-id="wo-8041-machine"]');
+  const currentLane = () =>
+    card.evaluate((element) =>
+      element
+        .closest('[data-kanban-column-prop]')
+        ?.getAttribute('data-kanban-column-prop'),
+    );
+  const showBoard = () =>
+    page.getByRole('button', { name: 'Board', exact: true }).click();
+
+  await showBoard();
+  await expect.poll(currentLane).toBe('active');
+
+  for (const [status, lane] of [
+    ['Blocked', 'hold'],
+    ['Done', 'done'],
+    ['Not Started', 'planned'],
+    ['In Progress', 'active'],
+  ]) {
+    await page.getByRole('button', { name: 'Task view', exact: true }).click();
+    await gantt
+      .getByRole('button', { name: operation, exact: true })
+      .dblclick();
+    const editor = page.getByRole('dialog', { name: operation });
+    await editor.getByRole('combobox', { name: 'Workflow Status' }).click();
+    await page
+      .getByRole('listbox', { name: 'Workflow Status' })
+      .getByRole('option', { name: status, exact: true })
+      .click();
+    await editor.getByRole('button', { name: 'Save changes' }).click();
+    await expect(editor).toBeHidden();
+    await showBoard();
+    await expect.poll(currentLane).toBe(lane);
+  }
+  await expect(card).toHaveCount(1);
+});
