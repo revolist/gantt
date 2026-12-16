@@ -71,3 +71,51 @@ test('shows live alternate views and creates a searchable order', async ({
     'dark',
   );
 });
+
+test('opens a Table operation with one Gantt cell selected', async ({
+  page,
+}) => {
+  const operation = 'Factory acceptance test';
+  await page.getByRole('button', { name: 'Table', exact: true }).click();
+  await page.getByRole('button', { name: operation, exact: true }).click();
+  const grid = page.locator('revo-grid');
+  await expect
+    .poll(() =>
+      grid.evaluate(async (element, name) => {
+        const grid = element as HTMLRevoGridElement;
+        const visible = await grid.getVisibleSource();
+        const rowIndex = visible.findIndex((row) => row.name === name);
+        const selection = await grid.getSelectedRange();
+        return (
+          rowIndex > 0 &&
+          selection?.x === 0 &&
+          selection.x1 === 0 &&
+          selection.y === rowIndex &&
+          selection.y1 === rowIndex
+        );
+      }, operation),
+    )
+    .toBe(true);
+});
+
+test('shows canvas conflict details on hover and keyboard focus', async ({
+  page,
+}) => {
+  const badge = page
+    .locator('.erp-timeline-markers [data-tooltip]')
+    .filter({ hasText: '! 2' })
+    .first();
+  const detail = await badge.getAttribute('data-tooltip');
+  expect(detail).toBeTruthy();
+  await badge.hover();
+  const tooltip = page
+    .getByRole('tooltip')
+    .filter({ hasText: detail!.split('\n')[0] });
+  await expect(tooltip).toBeVisible();
+  await expect(page.getByRole('tooltip')).toHaveCount(1);
+  await page.mouse.move(8, 8);
+  await expect(tooltip).toBeHidden();
+  await badge.focus();
+  await expect(tooltip).toBeVisible();
+  await expect(page.getByRole('tooltip')).toHaveCount(1);
+});

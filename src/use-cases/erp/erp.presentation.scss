@@ -412,6 +412,15 @@
   transform: translateY(calc(-50% - 11px));
   pointer-events: none;
 }
+.erp-timeline-markers [data-tooltip] {
+  pointer-events: auto;
+  cursor: help;
+
+  &:focus-visible {
+    outline: 2px solid var(--rv-ui-accent);
+    outline-offset: 2px;
+  }
+}
 .erp-issue-pill {
   display: inline-flex;
   align-items: center;

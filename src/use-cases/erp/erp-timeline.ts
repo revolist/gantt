@@ -19,6 +19,12 @@ import { badgeClassName } from '@revolist/ui';
 import { ERP_GANTT_CONFIG } from './erp.data';
 import type { ErpConflict } from './erp-conflicts';
 
+function describeScheduleFindings(findings: readonly ErpConflict[]): string {
+  return findings
+    .map(({ title, detail }) => title + '\n' + detail)
+    .join('\n\n');
+}
+
 export type ErpTimelineIssues = ReadonlyMap<string, readonly ErpConflict[]>;
 
 export type ErpZoom = 'days' | 'weeks' | 'months';
@@ -300,6 +306,18 @@ export function createErpTimelineConfig({
       taskLabelPlacement: 'auto',
       timeRanges: [],
       taskBarColorHook: ({ row }) => cockpitBarColors(row, dark),
+      dependencyTooltipHook: ({ dependency, defaultTooltip }) => {
+        const sequenceFindings = (
+          issues?.get(dependency.successorTaskId) ?? []
+        ).filter(
+          ({ category, relatedOperationIds }) =>
+            category === 'sequence' &&
+            relatedOperationIds.includes(dependency.predecessorTaskId),
+        );
+        return sequenceFindings.length
+          ? defaultTooltip + '\n\n' + describeScheduleFindings(sequenceFindings)
+          : undefined;
+      },
       taskBarContentHook: ({ h, row, defaultContent }) => {
         if (row.taskKind !== 'task') return defaultContent;
         const findings = issues?.get(row.id) ?? [];
@@ -320,8 +338,10 @@ export function createErpTimelineConfig({
                   'span',
                   {
                     class: `erp-issue-pill erp-issue-pill--${tone}`,
-                    title: remaining.map(({ title }) => title).join(', '),
-                    'aria-label': `${remaining.length} schedule findings`,
+                    'tooltip-type': 'erp-conflict',
+                    'data-tooltip': describeScheduleFindings(remaining),
+                    'aria-label': `${remaining.length} schedule findings for ${row.name}`,
+                    tabIndex: 0,
                   },
                   `! ${remaining.length}`,
                 )
@@ -331,7 +351,13 @@ export function createErpTimelineConfig({
                   'span',
                   {
                     class: 'erp-issue-pill erp-issue-pill--slip',
-                    title: 'Slip vs baseline',
+                    'tooltip-type': 'erp-conflict',
+                    'data-tooltip':
+                      findings.find(({ kind }) => kind === 'baseline-slip')
+                        ?.detail ??
+                      `${row.name} finishes ${Math.round(slip * 10) / 10} days after baseline.`,
+                    'aria-label': 'Slip vs baseline',
+                    tabIndex: 0,
                   },
                   `+${Math.round(slip * 10) / 10}d`,
                 )
@@ -426,7 +452,8 @@ export async function focusErpTimelineRow(
   const rowIndex = visible.findIndex(({ id }) => id === rowId);
   if (rowIndex < 0) return false;
   await grid.scrollToRow(rowIndex);
-  await grid.setCellsFocus({ x: 0, y: rowIndex });
+  const cell = { x: 0, y: rowIndex };
+  await grid.setCellsFocus(cell, cell);
   return gantt.scrollToTimelineDate(task.startDate);
 }
 
