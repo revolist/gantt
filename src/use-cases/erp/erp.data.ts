@@ -386,7 +386,7 @@ export const ERP_RESOURCES: ResourceEntity[] = [
       hourlyCost,
     }) as ResourceEntity,
 );
-const resourceFor = (workCenter: string) =>
+const resourceFor = (workCenter = '') =>
   workCenter === 'CNC cell'
     ? 'cnc-team'
     : workCenter === 'Line A'
@@ -442,6 +442,7 @@ const approvedDates: Record<string, readonly [string, string]> = {
   'wo-8041-coating': ['2026-08-25', '2026-08-28'],
   'wo-8041-assembly': ['2026-08-31', '2026-09-04'],
   'wo-8041-quality': ['2026-09-07', '2026-09-07'],
+  'wo-8042-fat': ['2026-09-15', '2026-09-17'],
   delivery: ['2026-09-18', '2026-09-28'],
   'delivery-pack': ['2026-09-18', '2026-09-22'],
   'delivery-dock': ['2026-09-23', '2026-09-23'],

@@ -267,18 +267,28 @@ for (const useCase of industryUseCases) {
     expect(bounds?.gridWidth).toBeGreaterThanOrEqual(1_190);
     expect(bounds?.gridHeight).toBeGreaterThanOrEqual(500);
 
-    const baseline = page.getByRole('button', {
+    const isErp = useCase.id === 'industry-erp';
+    const controlRole = isErp ? 'switch' : 'button';
+    const baseline = page.getByRole(controlRole, {
       name: 'Baseline',
       exact: true,
     });
-    const criticalPath = page.getByRole('button', {
+    const criticalPath = page.getByRole(controlRole, {
       name: 'Critical path',
       exact: true,
     });
-    await baseline.click();
-    await expect(baseline).toHaveAttribute('aria-pressed', 'true');
-    await criticalPath.click();
-    await expect(criticalPath).toHaveAttribute('aria-pressed', 'false');
+    if (isErp) {
+      await expect(baseline).toBeChecked();
+      await baseline.press('Space');
+      await expect(baseline).not.toBeChecked();
+      await criticalPath.press('Space');
+      await expect(criticalPath).not.toBeChecked();
+    } else {
+      await baseline.click();
+      await expect(baseline).toHaveAttribute('aria-pressed', 'true');
+      await criticalPath.click();
+      await expect(criticalPath).toHaveAttribute('aria-pressed', 'false');
+    }
     await expect(visibleBar).toBeVisible();
     expect(errors).toEqual([]);
   });

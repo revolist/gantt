@@ -1,0 +1,433 @@
+import type { ColumnRegular } from '@revolist/revogrid';
+import {
+  createDefaultTaskTableColumn,
+  GANTT_SEARCH_EVENT,
+  GanttPlugin,
+  type GanttGridRow,
+  type GanttPluginConfig,
+  type GanttSearchEventDetail,
+  type GanttTaskBarColor,
+  type GanttTaskSourceRow,
+  type TimelineZoomLevel,
+} from '@revolist/gantt';
+import {
+  getIsoWeekNumber,
+  parseIsoDate,
+  TreeDataPlugin,
+} from '@revolist/revogrid-pro';
+import { badgeClassName } from '@revolist/ui';
+import { ERP_GANTT_CONFIG } from './erp.data';
+
+export type ErpZoom = 'days' | 'weeks' | 'months';
+
+export const ERP_STATUS_DATE = ERP_GANTT_CONFIG.statusDate ?? '2026-08-26';
+
+const zoomIds = {
+  days: 'day-week',
+  weeks: 'week-month',
+  months: 'month-quarter',
+} as const;
+
+const shortDate = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+
+const zoomLevels: readonly TimelineZoomLevel[] = [
+  {
+    id: zoomIds.days,
+    label: 'Days',
+    tickUnit: 'day',
+    tickWidth: 28,
+    highlightVisibility: { weekends: true, holidays: true },
+    headerRows: [
+      {
+        id: 'week',
+        unit: 'week',
+        formatter: (start) => {
+          const date = parseIsoDate(start);
+          return `${shortDate.format(date)} W${getIsoWeekNumber(date)}`;
+        },
+      },
+      {
+        id: 'day',
+        unit: 'day',
+        formatter: (start) => String(parseIsoDate(start).getUTCDate()),
+      },
+    ],
+  },
+  {
+    id: zoomIds.weeks,
+    label: 'Weeks',
+    tickUnit: 'week',
+    tickWidth: 78,
+    highlightVisibility: { weekends: false, holidays: false },
+    headerRows: [
+      { id: 'month', unit: 'month' },
+      {
+        id: 'week',
+        unit: 'week',
+        formatter: (start) => `W${getIsoWeekNumber(parseIsoDate(start))}`,
+      },
+    ],
+  },
+  {
+    id: zoomIds.months,
+    label: 'Months',
+    tickUnit: 'month',
+    tickWidth: 106,
+    highlightVisibility: { weekends: false, holidays: false },
+    headerRows: [
+      { id: 'quarter', unit: 'quarter' },
+      { id: 'month', unit: 'month' },
+    ],
+  },
+];
+
+type State =
+  | 'done'
+  | 'active'
+  | 'ready'
+  | 'hold'
+  | 'planned'
+  | 'gate'
+  | 'booked'
+  | 'commit'
+  | 'risk'
+  | 'conflict'
+  | 'on-plan';
+
+const states: Readonly<Record<string, readonly [State, string, string]>> = {
+  Complete: ['done', 'Done', 'done'],
+  Running: ['active', 'Active', 'in-progress'],
+  Ready: ['ready', 'Ready', 'not-started'],
+  Blocked: ['hold', 'Hold', 'blocked'],
+  'Supplier hold': ['hold', 'Hold', 'blocked'],
+  Queued: ['planned', 'Plan', 'not-started'],
+  Planned: ['planned', 'Plan', 'not-started'],
+  Gate: ['gate', 'Gate', 'not-started'],
+  Booked: ['booked', 'Booked', 'not-started'],
+  Committed: ['commit', 'Commit', 'not-started'],
+  'At risk': ['risk', 'At risk', 'blocked'],
+  'On schedule': ['on-plan', 'On plan', 'in-progress'],
+};
+
+function operationState(row: {
+  statusLabel?: string;
+  workflowStatusKey?: string;
+  workflowStatus?: string;
+  taskKind?: string;
+}): readonly [State, string, string] {
+  const status = row.workflowStatusKey ?? row.workflowStatus;
+  const authoredState = row.statusLabel ? states[row.statusLabel] : undefined;
+  if (authoredState && (!status || status === authoredState[2])) {
+    return authoredState;
+  }
+
+  switch (status) {
+    case 'done':
+      return states.Complete;
+    case 'in-progress':
+      return states.Running;
+    case 'blocked':
+      return states.Blocked;
+    default:
+      return row.taskKind === 'milestone' ? states.Gate : states.Planned;
+  }
+}
+
+export function createErpTimelineColumns(
+  blockingRows?: ReadonlySet<string>,
+): ColumnRegular[] {
+  return [
+    { ...createDefaultTaskTableColumn('name'), name: 'Operation', size: 282 },
+    {
+      prop: 'orderNumber',
+      name: 'Order',
+      size: 103,
+      readonly: true,
+      cellTemplate: (h, { model }) =>
+        h('span', { class: 'erp-work-order' }, model.orderNumber ?? '—'),
+    },
+    {
+      prop: 'workCenter',
+      name: 'Work center',
+      size: 111,
+      readonly: true,
+      cellTemplate: (h, { model }) =>
+        h('span', { class: 'erp-work-center' }, model.workCenter ?? '—'),
+    },
+    {
+      prop: 'statusLabel',
+      name: 'State',
+      size: 101,
+      readonly: true,
+      cellTemplate: (h, { model }) => {
+        const [state, label] = operationState(model);
+        const blocking = blockingRows?.has(String(model.id));
+        const displayState = blocking && state !== 'hold' ? 'conflict' : state;
+        const displayLabel = displayState === 'conflict' ? 'Conflict' : label;
+        return h(
+          'span',
+          {
+            class: `${badgeClassName({ variant: 'neutral' })} erp-state erp-state--${displayState}`,
+            title: displayLabel,
+          },
+          displayLabel,
+        );
+      },
+    },
+  ];
+}
+
+const barPalettes: Record<State, readonly [string, string, string?]> = {
+  done: ['#178456', '#116e47'],
+  active: ['#4d63eb', '#3447ac'],
+  'on-plan': ['#4d63eb', '#3447ac'],
+  ready: ['#087f88', '#07636b'],
+  booked: ['#087f88', '#07636b'],
+  hold: ['#c72f32', '#a72226'],
+  risk: ['#e5484d', '#a92c36'],
+  conflict: ['#6b7280', '#4b5563'],
+  planned: ['#f8f9fc', '#c8cfe1', '#394154'],
+  gate: ['#7859ef', '#6242dc'],
+  commit: ['#b95608', '#8a4207'],
+};
+
+function cockpitBarColors(
+  row: GanttGridRow & { statusLabel?: string },
+  blockingRows?: ReadonlySet<string>,
+): GanttTaskBarColor {
+  const [state] = operationState(row);
+  const blocking = blockingRows?.has(row.id);
+  const displayState =
+    blocking && state !== 'hold' && row.taskKind === 'task'
+      ? 'conflict'
+      : state;
+  const [barColor, progressColor, textColor = '#fff'] =
+    barPalettes[displayState];
+
+  return {
+    barColor,
+    progressColor,
+    borderColor: blocking ? '#e5484d' : barColor,
+    textColor,
+    className: `erp-bar--${displayState}`,
+  };
+}
+
+export interface ErpTimelineOptions {
+  readonly showBaseline: boolean;
+  readonly showCriticalPath: boolean;
+  readonly zoom: ErpZoom;
+  readonly resourcePlanning?: boolean;
+  readonly blockingRows?: ReadonlySet<string>;
+}
+
+export function erpTimelineBaseRowSize({
+  showBaseline,
+  resourcePlanning,
+}: Pick<ErpTimelineOptions, 'showBaseline' | 'resourcePlanning'>): number {
+  const rowSize = 44;
+  // Gantt reserves 22px for the one approved baseline in the task view.
+  const baselineAllowance = showBaseline && !resourcePlanning ? 22 : 0;
+  return rowSize - baselineAllowance;
+}
+
+export function createErpTimelineConfig({
+  showBaseline,
+  showCriticalPath,
+  zoom,
+  resourcePlanning,
+  blockingRows,
+}: ErpTimelineOptions): GanttPluginConfig {
+  return {
+    ...ERP_GANTT_CONFIG,
+    zoomPreset: zoomIds[zoom],
+    zoom: { levels: zoomLevels, defaultLevelId: zoomIds[zoom] },
+    initialTimelineWidth: '54%',
+    paneCollapse: false,
+    allowTaskCreate: true,
+    taskCreateRow: false,
+    scrollToTaskOnCellClick: true,
+    timelinePadding: false,
+    resourcePlanning: resourcePlanning
+      ? {
+          enabled: true,
+          loadGranularity: zoom === 'days' ? 'day' : 'week',
+          overAllocationDisplay: 'highlight',
+        }
+      : undefined,
+    visuals: {
+      ...ERP_GANTT_CONFIG.visuals,
+      showBaseline,
+      showCriticalPath,
+      showMilestoneLines: false,
+      showTaskLabels: 'tasks',
+      taskLabelPlacement: 'auto',
+      timeRanges: [],
+      taskBarColorHook: ({ row }) => cockpitBarColors(row, blockingRows),
+      taskBarContentHook: ({ h, row, defaultContent }) => {
+        const slip = row.finishVarianceDays;
+        if (!showBaseline || !slip || slip < 0 || row.taskKind !== 'task') {
+          return defaultContent;
+        }
+        const days = Math.round(slip * 10) / 10;
+        return [
+          ...defaultContent,
+          h('span', { class: 'erp-timeline-slip' }, `+${days}d`),
+        ];
+      },
+    },
+  };
+}
+
+type ErpSearchRow = GanttTaskSourceRow & {
+  readonly orderNumber?: string;
+  readonly workCenter?: string;
+  readonly machine?: string;
+};
+
+/** Native Gantt search indexes tags, including these ERP-specific identifiers. */
+export function withErpSearchTags<T extends ErpSearchRow>(row: T): T {
+  const tags = [row.orderNumber, row.workCenter, row.machine].filter(
+    (tag): tag is string => Boolean(tag),
+  );
+  return { ...row, tags: [...new Set([...(row.tags ?? []), ...tags])] };
+}
+
+export async function getErpGantt(grid: HTMLRevoGridElement) {
+  return (await grid.getPlugins()).find(
+    (plugin): plugin is GanttPlugin => plugin instanceof GanttPlugin,
+  );
+}
+
+export function searchErpTimeline(
+  grid: HTMLRevoGridElement,
+  query: string,
+): void {
+  grid.dispatchEvent(
+    new CustomEvent<GanttSearchEventDetail>(GANTT_SEARCH_EVENT, {
+      detail: { query },
+    }),
+  );
+}
+
+export async function setErpTimelineZoom(
+  grid: HTMLRevoGridElement,
+  zoom: ErpZoom,
+): Promise<boolean> {
+  const gantt = await getErpGantt(grid);
+  if (!gantt) return false;
+  const level = zoomIds[zoom];
+  return gantt.getZoomLevel().id === level || gantt.setZoomLevel(level);
+}
+
+export async function showErpToday(
+  grid: HTMLRevoGridElement,
+): Promise<boolean> {
+  const gantt = await getErpGantt(grid);
+  return (await gantt?.scrollToTimelineDate(ERP_STATUS_DATE)) ?? false;
+}
+
+function parentIdsForRow(
+  parents: ReadonlyMap<string, GanttGridRow['parentId']>,
+  rowId: string,
+) {
+  const ancestors = new Set<string>();
+  let parent = parents.get(rowId);
+  while (parent && parent !== rowId && !ancestors.has(parent)) {
+    ancestors.add(parent);
+    parent = parents.get(parent);
+  }
+  return ancestors;
+}
+
+export async function focusErpTimelineRow(
+  grid: HTMLRevoGridElement,
+  rowId: string,
+): Promise<boolean> {
+  const plugins = await grid.getPlugins();
+  const gantt = plugins.find(
+    (plugin): plugin is GanttPlugin => plugin instanceof GanttPlugin,
+  );
+  const task = gantt?.getScheduledTasks().find(({ id }) => id === rowId);
+  if (!gantt || !task) return false;
+
+  const rows = (await grid.getSource()) as GanttGridRow[];
+  const tree = plugins.find(
+    (plugin): plugin is TreeDataPlugin => plugin instanceof TreeDataPlugin,
+  );
+  const parents = new Map(rows.map(({ id, parentId }) => [id, parentId]));
+  tree?.expandRowsById(parentIdsForRow(parents, rowId));
+
+  const visible = (await grid.getVisibleSource()) as GanttGridRow[];
+  const rowIndex = visible.findIndex(({ id }) => id === rowId);
+  if (rowIndex < 0) return false;
+  await grid.scrollToRow(rowIndex);
+  await grid.setCellsFocus({ x: 0, y: rowIndex });
+  return gantt.scrollToTimelineDate(task.startDate);
+}
+
+const latestErpFilter = new WeakMap<HTMLRevoGridElement, symbol>();
+
+/** Keep matching branches and their ancestors visible when filtering the timeline. */
+export async function filterErpTimelineRows(
+  grid: HTMLRevoGridElement,
+  conflictIds?: ReadonlySet<string>,
+  query = '',
+): Promise<void> {
+  const request = Symbol();
+  latestErpFilter.set(grid, request);
+  const hidden: Record<number, boolean> = {};
+  const search = query.toLowerCase();
+  if (conflictIds || search) {
+    type SearchRow = GanttGridRow & {
+      orderNumber?: string;
+      workCenter?: string;
+      machine?: string;
+    };
+    const rows = (await grid.getSource()) as SearchRow[];
+    const parents = new Map(rows.map(({ id, parentId }) => [id, parentId]));
+    const hits = new Set(
+      rows
+        .filter((row) =>
+          [row.name, row.orderNumber, row.workCenter, row.machine]
+            .join(' ')
+            .toLowerCase()
+            .includes(search),
+        )
+        .map(({ id }) => id),
+    );
+    const visible = new Set<string>();
+    const expand = new Set<string>();
+    for (const { id } of rows) {
+      if (conflictIds && !conflictIds.has(id)) continue;
+      const ancestors = parentIdsForRow(parents, id);
+      if (
+        search &&
+        !hits.has(id) &&
+        ![...ancestors].some((parent) => hits.has(parent))
+      )
+        continue;
+      visible.add(id);
+      for (const parent of ancestors) {
+        visible.add(parent);
+        if (search) expand.add(parent);
+      }
+    }
+    if (expand.size) {
+      const tree = (await grid.getPlugins()).find(
+        (plugin): plugin is TreeDataPlugin => plugin instanceof TreeDataPlugin,
+      );
+      if (latestErpFilter.get(grid) !== request) return;
+      tree?.expandRowsById(expand);
+    }
+    rows.forEach(({ id }, index) => {
+      if (!visible.has(id)) hidden[index] = true;
+    });
+  }
+  if (latestErpFilter.get(grid) === request)
+    await grid.addTrimmed(hidden, 'erp-conflicts');
+}
