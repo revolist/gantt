@@ -104,17 +104,7 @@ function arrangeCockpit(
   panel: HTMLElement,
   t: ErpTranslate,
 ) {
-  const header = element('header', 'erp-cockpit-header');
-  const identity = element('div', 'erp-cockpit-identity');
-  const label = element('div', 'erp-cockpit-label');
-  label.append(
-    element('p', '', definition.productLabel),
-    element('h1', '', t(definition.title)),
-  );
-  identity.append(element('span', 'erp-cockpit-brand', definition.mark), label);
-
-  const actions = element('div', 'erp-cockpit-actions');
-  const status = element('span', 'erp-cockpit-sync', definition.updatedLabel);
+  const actions = element('header', 'erp-cockpit-actions');
   const searchBar = createSearchActionBar(document, {
     className: 'erp-cockpit-search',
     placeholder: t('Search work orders, ops…'),
@@ -122,8 +112,7 @@ function arrangeCockpit(
   });
   const search = searchBar.input;
   search.type = 'search';
-  actions.append(status, searchBar.element);
-  header.append(identity, actions);
+  actions.append(searchBar.element);
 
   const viewBar = element('div', 'erp-cockpit-viewbar');
   const viewGroup = element('div', 'erp-cockpit-views');
@@ -170,7 +159,7 @@ function arrangeCockpit(
   footer.append(legend, summary, notice);
   panel.prepend(commandBar);
   panel.append(supplemental, footer);
-  host.prepend(header);
+  host.prepend(actions);
   return {
     actions,
     search,
@@ -182,7 +171,7 @@ function arrangeCockpit(
     notice,
     destroy: () => {
       searchBar.destroy();
-      for (const part of [header, commandBar, supplemental, footer])
+      for (const part of [actions, commandBar, supplemental, footer])
         part.remove();
     },
   };
