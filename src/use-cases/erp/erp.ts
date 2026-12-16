@@ -9,12 +9,20 @@ export function load(parentSelector: string): (() => void) | undefined {
   const host = document.createElement('section');
   const panel = document.createElement('div');
   panel.className = 'erp-cockpit-panel';
-  panel.append(document.createElement('revo-grid'));
+  const grid = document.createElement('revo-grid');
+  let destroy: (() => void) | undefined;
+  grid.addEventListener(
+    'aftergridinit',
+    () => {
+      destroy = mountErpCockpit(host, panel);
+    },
+    { once: true },
+  );
+  panel.append(grid);
   host.append(panel);
   parent.append(host);
-  const destroy = mountErpCockpit(host, panel);
   return () => {
-    destroy();
+    destroy?.();
     host.remove();
   };
 }

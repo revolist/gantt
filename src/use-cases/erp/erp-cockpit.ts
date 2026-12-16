@@ -561,8 +561,7 @@ export function mountErpCockpit(
   }
   grid.addEventListener('aftergridrender', bindPlugin, listen);
   refresh();
-  void customElements.whenDefined('revo-grid').then(async () => {
-    await grid.componentOnReady();
+  queueMicrotask(() => {
     if (destroyed) return;
     configureErpGrid(grid, blocking);
     gridReady = true;

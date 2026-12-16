@@ -4,7 +4,7 @@ import {
   ViewChild,
   ViewEncapsulation,
 } from '@angular/core';
-import type { AfterViewInit, OnDestroy } from '@angular/core';
+import type { OnDestroy } from '@angular/core';
 import { RevoGrid } from '@revolist/angular-datagrid';
 import { mountErpCockpit } from './erp-cockpit';
 
@@ -17,18 +17,18 @@ import { mountErpCockpit } from './erp-cockpit';
   template: `
     <section #host>
       <div #panel class="erp-cockpit-panel">
-        <revo-grid></revo-grid>
+        <revo-grid (aftergridinit)="mountCockpit()"></revo-grid>
       </div>
     </section>
   `,
 })
-export class ErpGanttComponent implements AfterViewInit, OnDestroy {
+export class ErpGanttComponent implements OnDestroy {
   @ViewChild('host', { static: true }) private host!: ElementRef<HTMLElement>;
   @ViewChild('panel', { static: true }) private panel!: ElementRef<HTMLElement>;
   private destroy?: () => void;
 
-  ngAfterViewInit() {
-    this.destroy = mountErpCockpit(
+  mountCockpit() {
+    this.destroy ??= mountErpCockpit(
       this.host.nativeElement,
       this.panel.nativeElement,
     );

@@ -364,7 +364,7 @@ function checkSequence(
       add(
         'minimum-wait',
         successor,
-        `${successor.name} requires a ${pluralDays(wait)} wait after ${predecessor.name}.`,
+        `${successor.name} requires a wait of ${pluralDays(wait)} after ${predecessor.name}.`,
         {
           related: [predecessor.id],
           key: predecessor.id,
