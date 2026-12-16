@@ -23,7 +23,6 @@
   --rv-ui-accent-hover: #4140ce;
   --rv-ui-accent-text: #4947dc;
   --rv-ui-control-height: 36px;
-  --rv-ui-selected-accent-fg: var(--rv-ui-accent-text);
   --gantt-dependency-stroke-critical: #e48a13;
   box-sizing: border-box;
   display: flex;
@@ -75,7 +74,6 @@
 }
 
 .erp-cockpit-actions,
-.erp-cockpit-viewbar,
 .erp-cockpit-toolbar,
 .erp-cockpit-footer,
 .erp-cockpit-legend {
@@ -113,14 +111,6 @@
     0 1px 2px rgb(20 24 40 / 5%),
     0 8px 24px rgb(20 24 40 / 4%);
 }
-.erp-cockpit-viewbar {
-  flex-wrap: wrap;
-}
-.erp-cockpit-release {
-  color: var(--erp-muted);
-  border-left: 1px solid var(--erp-border);
-  padding-inline: 12px;
-}
 .erp-cockpit-commandbar {
   display: flex;
   align-items: center;
@@ -150,16 +140,6 @@
 }
 .erp-cockpit-settings-popup {
   min-inline-size: 168px;
-}
-.erp-cockpit .rv-segmented-switch {
-  height: var(--rv-ui-control-height);
-  --rv-segmented-border: var(--erp-border);
-  --rv-segmented-bg: var(--erp-subtle);
-  --rv-segmented-active-color: var(--rv-ui-selected-accent-fg);
-}
-.erp-cockpit .rv-segmented-switch-item {
-  height: 28px;
-  padding-inline: 10px;
 }
 .erp-cockpit-conflicts {
   margin-inline-start: auto;
@@ -612,13 +592,10 @@
     width: 100%;
     min-width: 0;
   }
-  .erp-cockpit-views .rv-segmented-switch-item {
-    padding-inline: 7px;
-    font-size: 12px;
-  }
-  .erp-cockpit-release {
-    border: 0;
-    padding-inline: 8px;
+  .erp-cockpit-views {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
   }
   .erp-cockpit-footer {
     padding-inline: 12px;

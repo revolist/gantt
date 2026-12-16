@@ -114,22 +114,13 @@ function arrangeCockpit(
   search.type = 'search';
   actions.append(searchBar.element);
 
-  const viewBar = element('div', 'erp-cockpit-viewbar');
   const viewGroup = element('div', 'erp-cockpit-views');
-  viewBar.append(
-    viewGroup,
-    element(
-      'span',
-      'erp-cockpit-release',
-      t('Release REL-0826 · Work-center plan'),
-    ),
-  );
 
   const toolbar = element('div', 'erp-cockpit-toolbar');
   toolbar.setAttribute('role', 'toolbar');
   toolbar.setAttribute('aria-label', t('Timeline controls'));
   const commandBar = element('div', 'erp-cockpit-commandbar');
-  commandBar.append(viewBar, toolbar);
+  commandBar.append(viewGroup, toolbar);
   const supplemental = element('div', 'erp-cockpit-supplemental');
   supplemental.hidden = true;
   const footer = element('footer', 'erp-cockpit-footer');
