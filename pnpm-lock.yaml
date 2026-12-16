@@ -35,6 +35,9 @@ importers:
       '@revolist/gantt':
         specifier: npm:@revolist/gantt-trial@4.11.1
         version: '@revolist/gantt-trial@4.11.1(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react@18.3.1)(vue@3.5.40(typescript@6.0.3))'
+      '@revolist/kanban':
+        specifier: npm:@revolist/kanban-trial@4.11.1
+        version: '@revolist/kanban-trial@4.11.1'
       '@revolist/react-datagrid':
         specifier: 4.34.0
         version: 4.34.0
@@ -1451,6 +1454,16 @@ packages:
       '@angular/core': '>=22.2.0'
       react: '>=18'
       vue: ^3.5.0
+    peerDependenciesMeta:
+      '@angular/core':
+        optional: true
+      react:
+        optional: true
+      vue:
+        optional: true
+
+  '@revolist/kanban-trial@4.11.1':
+    resolution: {integrity: sha512-4v6A8ZROJVULJ61OMUd1AUzYBVY+h2ofb6WvvX5aWQesDNyQcqLp1Ee8AZieO1yYwda/p4uRg1VdPjA/jLqKOQ==, tarball: https://trial.rv-grid.com/@revolist/kanban-trial/-/93154133d4cea1229a2f96c60b40a7332e17b166}
 
   '@revolist/react-datagrid@4.34.0':
     resolution: {integrity: sha512-KeNb2/wRWYTZkB2Vfufcomh9Y1al8yReMn6DFCbYaSMLhO4wgH2BmDIQeHVZz9q1zQFATsyiiG+VMeG0cNA6Mg==}
@@ -4491,15 +4504,23 @@ snapshots:
 
   '@revolist/gantt-trial@4.11.1(@angular/core@22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1))(react@18.3.1)(vue@3.5.40(typescript@6.0.3))':
     dependencies:
-      '@angular/core': 22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1)
       '@fortawesome/fontawesome-free': 7.3.1
       '@revolist/revogrid': 4.34.0
       '@revolist/revogrid-column-date': 2.0.27
       '@revolist/revogrid-column-select': 3.2.4
       '@revolist/rv-pro-trial': 4.11.1
       '@tanstack/query-core': 5.104.5
+    optionalDependencies:
+      '@angular/core': 22.2.0(@angular/compiler@22.2.0)(rxjs@7.8.2)(zone.js@0.15.1)
       react: 18.3.1
       vue: 3.5.40(typescript@6.0.3)
+
+  '@revolist/kanban-trial@4.11.1':
+    dependencies:
+      '@fortawesome/fontawesome-free': 7.3.1
+      '@revolist/revogrid': 4.34.0
+      '@revolist/rv-pro-trial': 4.11.1
+      '@tanstack/query-core': 5.104.5
 
   '@revolist/react-datagrid@4.34.0':
     dependencies:

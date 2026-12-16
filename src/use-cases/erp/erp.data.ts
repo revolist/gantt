@@ -367,25 +367,49 @@ export const ERP_CALENDARS: CalendarEntity[] = [
     hoursPerDay: 16,
   },
 ];
-export const ERP_RESOURCES: ResourceEntity[] = [
-  ['planner', 'Marta Silva', 'Production planner', 64],
-  ['cnc-team', 'CNC Cell 07', 'Machine cell', 155],
-  ['assembly-team', 'Line A crew', 'Assembly crew', 128],
-  ['electrical-team', 'Electrical team', 'Panel technicians', 116],
-  ['controls', 'Inês Costa', 'Controls engineer', 98],
-  ['quality', 'Rui Gomes', 'Quality lead', 86],
-  ['logistics', 'Joana Reis', 'Logistics coordinator', 72],
-].map(
-  ([id, name, role, hourlyCost]) =>
-    ({
-      id,
-      name,
-      role,
-      calendarId: CALENDAR_ID,
-      allocationCapacity: 1,
-      hourlyCost,
-    }) as ResourceEntity,
-);
+export const ERP_RESOURCES: ResourceEntity[] = (
+  [
+    [
+      'planner',
+      'Marta Silva',
+      'Production planner',
+      64,
+      new URL('./avatars/marta-silva.webp', import.meta.url).href,
+    ],
+    ['cnc-team', 'CNC Cell 07', 'Machine cell', 155],
+    ['assembly-team', 'Line A crew', 'Assembly crew', 128],
+    ['electrical-team', 'Electrical team', 'Panel technicians', 116],
+    [
+      'controls',
+      'Inês Costa',
+      'Controls engineer',
+      98,
+      new URL('./avatars/ines-costa.webp', import.meta.url).href,
+    ],
+    [
+      'quality',
+      'Rui Gomes',
+      'Quality lead',
+      86,
+      new URL('./avatars/rui-gomes.webp', import.meta.url).href,
+    ],
+    [
+      'logistics',
+      'Joana Reis',
+      'Logistics coordinator',
+      72,
+      new URL('./avatars/joana-reis.webp', import.meta.url).href,
+    ],
+  ] satisfies [string, string, string, number, string?][]
+).map(([id, name, role, hourlyCost, avatarUrl]) => ({
+  id,
+  name,
+  role,
+  calendarId: CALENDAR_ID,
+  allocationCapacity: 1,
+  hourlyCost,
+  avatarUrl,
+}));
 const resourceFor = (workCenter = '') =>
   workCenter === 'CNC cell'
     ? 'cnc-team'

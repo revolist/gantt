@@ -87,7 +87,7 @@
   justify-content: end;
 }
 .erp-cockpit-search {
-  width: min(282px, 32vw);
+  width: min(360px, 40vw);
   min-width: 0;
 }
 .erp-cockpit-search .rv-search-input {
@@ -120,10 +120,25 @@
   padding: 10px 14px;
   border-bottom: 1px solid var(--erp-border);
 }
+.erp-cockpit-view-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.erp-cockpit-view-controls .erp-cockpit-icon-button {
+  --rv-control-height: 31px;
+  flex: none;
+  inline-size: 31px;
+  block-size: 31px;
+  padding-inline: 0;
+}
 .erp-cockpit-toolbar {
   flex-wrap: wrap;
 }
 .erp-cockpit .erp-cockpit-settings .dropdown-trigger {
+  position: relative;
   display: grid;
   place-items: center;
   place-content: center;
@@ -137,6 +152,11 @@
   &[aria-expanded='true'] {
     background: var(--rv-ui-btn-outline-bg-hover);
   }
+}
+.erp-cockpit .erp-cockpit-settings .erp-cockpit-icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
 }
 .erp-cockpit-settings-popup {
   min-inline-size: 168px;
@@ -154,6 +174,19 @@
   mask-repeat: no-repeat;
   mask-position: center;
   mask-size: contain;
+}
+.erp-cockpit-search .erp-cockpit-filter {
+  width: auto;
+  min-inline-size: 104px;
+  padding-inline: 8px;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.erp-cockpit-filter .erp-cockpit-icon {
+  width: 10px;
+  height: 10px;
 }
 .erp-cockpit-filter[aria-pressed='true'] {
   background: var(--rv-ui-selected-bg);
@@ -412,6 +445,13 @@
   transform: translateY(calc(-50% - 11px));
   pointer-events: none;
 }
+.erp-timeline-markers .erp-issue-pill {
+  gap: 3px;
+}
+.erp-timeline-markers .erp-cockpit-alert-icon {
+  inline-size: 9px;
+  block-size: 9px;
+}
 .erp-timeline-markers [data-tooltip] {
   pointer-events: auto;
   cursor: help;
@@ -538,31 +578,39 @@
   top: 0;
   background: var(--erp-surface);
 }
-.erp-cockpit-board {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 14px;
-  padding: 14px;
+.erp-cockpit-board-host {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
-.erp-cockpit-board-lane {
-  display: grid;
-  align-content: start;
-  gap: 8px;
-  padding: 12px;
-  background: var(--erp-page);
-  border-radius: 10px;
+.erp-cockpit-board.kanban-plugin {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  --kanban-board-background: var(--erp-surface);
+  --kanban-surface: var(--erp-subtle);
+  --kanban-card-background: var(--erp-surface);
+  --kanban-border: var(--erp-border);
+  --kanban-text: var(--erp-text);
+}
+.erp-cockpit-board revogr-viewport-scroll .vertical-inner {
+  overscroll-behavior-y: contain;
 }
 .erp-cockpit-board-card {
   display: grid;
-  justify-items: start;
-  border: 1px solid var(--erp-border);
-  border-radius: 8px;
-  background: var(--erp-surface);
-  padding: 8px;
+  align-content: center;
+  min-inline-size: 0;
 }
 .erp-cockpit-board-card .rv-btn {
+  justify-self: start;
+  max-inline-size: 100%;
+  min-block-size: 0;
+  padding: 0;
   white-space: normal;
   text-align: start;
+}
+.erp-cockpit-board-card small {
+  color: var(--erp-muted);
 }
 .erp-cockpit-order-form label {
   display: grid;
@@ -579,7 +627,7 @@
     padding: 10px;
   }
   .erp-cockpit-search {
-    width: min(240px, 75vw);
+    width: min(330px, 75vw);
   }
   .erp-cockpit-conflicts {
     margin-inline-start: 0;
@@ -593,7 +641,7 @@
   }
   .erp-cockpit-actions {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) repeat(2, max-content);
+    grid-template-columns: minmax(0, 1fr) max-content;
     width: 100%;
     gap: 6px;
   }
@@ -620,6 +668,7 @@
   padding-inline: 8px;
 }
 .erp-cockpit[data-theme='dark'] .erp-cockpit-settings .erp-cockpit-icon,
+.erp-cockpit .rv-btn-solid > .erp-cockpit-icon,
 .erp-cockpit:not([data-theme='dark']) .rv-btn-primary .erp-cockpit-icon,
 .erp-cockpit[data-theme='dark']
   .rv-btn:not(.rv-btn-primary)
@@ -627,10 +676,10 @@
   filter: invert(1);
 }
 .erp-cockpit-count {
-  min-width: 17px;
-  padding-inline: 5px;
-  border-radius: 999px;
-  background: #e5484d;
-  color: #fff;
-  font-size: 10px;
+  --rv-ui-badge-bg: color-mix(
+    in srgb,
+    var(--erp-issue-blocking) 13%,
+    var(--erp-issue-blocking-bg)
+  );
+  --rv-ui-badge-fg: var(--erp-issue-blocking);
 }

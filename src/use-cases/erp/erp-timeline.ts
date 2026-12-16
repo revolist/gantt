@@ -1,4 +1,5 @@
 import type { ColumnRegular } from '@revolist/revogrid';
+import warningIcon from '@fortawesome/fontawesome-free/svgs/solid/triangle-exclamation.svg?url';
 import {
   createDefaultTaskTableColumn,
   GANTT_SEARCH_EVENT,
@@ -343,7 +344,16 @@ export function createErpTimelineConfig({
                     'aria-label': `${remaining.length} schedule findings for ${row.name}`,
                     tabIndex: 0,
                   },
-                  `! ${remaining.length}`,
+                  [
+                    h('span', {
+                      class: 'erp-cockpit-alert-icon',
+                      'aria-hidden': 'true',
+                      style: {
+                        maskImage: `url(${JSON.stringify(warningIcon)})`,
+                      },
+                    }),
+                    h('span', {}, String(remaining.length)),
+                  ],
                 )
               : null,
             slip > 0

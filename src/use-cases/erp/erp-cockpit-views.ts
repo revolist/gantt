@@ -1,4 +1,6 @@
-import { createControl } from '@revolist/ui';
+import { controlAttributes, createControl } from '@revolist/ui';
+import { KanbanPlugin, type KanbanConfig } from '@revolist/kanban';
+import '@revolist/kanban/styles.css';
 import { renderPreactInto } from '@revolist/ui/preact-mount';
 import {
   SegmentedSwitch,
@@ -77,41 +79,92 @@ export function renderErpTable(
 }
 
 const lanes = [
-  { title: 'Planned', states: ['not-started'] },
-  { title: 'Active', states: ['in-progress'] },
-  { title: 'Hold', states: ['blocked'] },
-  { title: 'Done', states: ['done'] },
-];
+  { id: 'planned', title: 'Planned' },
+  { id: 'active', title: 'Active' },
+  { id: 'hold', title: 'Hold' },
+  { id: 'done', title: 'Done' },
+] as const;
 
-export function renderErpBoard(
-  rows: readonly ErpCockpitRow[],
+const laneForWorkflow: Record<string, (typeof lanes)[number]['id']> = {
+  'not-started': 'planned',
+  'in-progress': 'active',
+  blocked: 'hold',
+  done: 'done',
+};
+
+export function erpBoardSource(rows: readonly ErpCockpitRow[]) {
+  return rows
+    .filter(({ type }) => type !== 'summary')
+    .map((row, order) => ({
+      id: String(row.id),
+      name: row.name,
+      status: laneForWorkflow[String(row.workflowStatus)] ?? 'planned',
+      order,
+      description: [row.orderNumber, row.workCenter]
+        .filter(Boolean)
+        .join(' · '),
+    }));
+}
+
+export function mountErpBoard(
+  host: HTMLElement,
+  theme: string,
   t: ErpTranslate,
   inspect: (id: string) => void,
 ) {
-  const board = element('div', 'erp-cockpit-board');
-  const operations = rows.filter(({ type }) => type !== 'summary');
-  for (const lane of lanes) {
-    const column = element('section', 'erp-cockpit-board-lane');
-    column.append(element('h3', '', t(lane.title)));
-    const items = operations.filter(({ workflowStatus }) =>
-      lane.states.includes(String(workflowStatus ?? 'not-started')),
-    );
-    for (const row of items) {
-      const card = element('article', 'erp-cockpit-board-card');
-      card.append(
-        button(row.name, () => inspect(String(row.id)), 'rv-btn-link'),
-        element(
-          'small',
-          '',
-          [row.orderNumber, row.workCenter].filter(Boolean).join(' · '),
-        ),
-      );
-      column.append(card);
-    }
-    if (!items.length) column.append(element('p', '', t('No operations')));
-    board.append(column);
+  type BoardCard = ReturnType<typeof erpBoardSource>[number];
+  const grid = element('revo-grid', 'erp-cockpit-board');
+  const config: KanbanConfig<BoardCard> = {
+    readOnly: true,
+    addCard: false,
+    contextMenu: false,
+    swimlaneColumn: false,
+    card: { titleField: 'name', descriptionField: 'description' },
+    cardRowHeight: 84,
+    customization: {
+      cardContent: (h, { card }) =>
+        h('div', { class: 'erp-cockpit-board-card' }, [
+          h(
+            'button',
+            {
+              ...controlAttributes('button', {
+                type: 'button',
+                class: 'rv-btn-link',
+              }),
+              onClick: (event: MouseEvent) => {
+                event.stopPropagation();
+                inspect(card.id);
+              },
+            },
+            card.name,
+          ),
+          h('small', {}, card.description),
+        ]),
+    },
+  };
+  grid.theme = theme;
+  grid.hideAttribution = true;
+  grid.plugins = [KanbanPlugin];
+  let columnWidth = 0;
+  function fitColumns() {
+    if (!host.clientWidth) return;
+    const width = Math.max(190, Math.floor(host.clientWidth / lanes.length));
+    if (columnWidth === width) return;
+    columnWidth = width;
+    grid.kanban = {
+      ...config,
+      columns: lanes.map(({ id, title }) => ({
+        prop: id,
+        name: t(title),
+        size: width,
+      })),
+    };
   }
-  return board;
+  fitColumns();
+  host.append(grid);
+  const resize = new ResizeObserver(fitColumns);
+  resize.observe(host);
+  return { grid, destroy: () => resize.disconnect() };
 }
 
 export function mountNewOrderDialog(

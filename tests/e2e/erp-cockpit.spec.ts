@@ -39,10 +39,38 @@ test('shows live alternate views and creates a searchable order', async ({
 }) => {
   await page.getByRole('button', { name: 'Resource planning' }).click();
   await expect(page.locator('.gantt-resource-load').first()).toBeVisible();
+  const portraits = page.locator('.gantt-resource-name-avatar img');
+  await expect
+    .poll(() =>
+      portraits.evaluateAll(
+        (images) =>
+          images.filter(
+            (image) =>
+              image instanceof HTMLImageElement && image.naturalWidth > 0,
+          ).length,
+      ),
+    )
+    .toBe(4);
+  await page.setViewportSize({ width: 1440, height: 800 });
   await page.getByRole('button', { name: 'Board' }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Active', exact: true }),
-  ).toBeVisible();
+  const board = page.locator('revo-grid.erp-cockpit-board.kanban-plugin');
+  const heading = board
+    .locator('.kanban-column-header')
+    .getByText('Planned', { exact: true });
+  await expect(heading).toBeVisible();
+  const before = await heading.boundingBox();
+  const cards = board.locator('revogr-viewport-scroll.rgCol .vertical-inner');
+  await board.getByRole('button', { name: 'Factory acceptance test' }).hover();
+  await page.mouse.wheel(0, 400);
+  await expect
+    .poll(() => cards.evaluate((element) => element.scrollTop))
+    .toBeGreaterThan(0);
+  expect((await heading.boundingBox())?.y).toBe(before?.y);
+  await board.getByRole('button', { name: 'Factory acceptance test' }).click();
+  await expect(page.getByRole('button', { name: 'Task view' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await page.getByRole('button', { name: 'Table' }).click();
   await expect(
     page.getByRole('columnheader', { name: 'Work center' }),
@@ -101,10 +129,7 @@ test('opens a Table operation with one Gantt cell selected', async ({
 test('shows canvas conflict details on hover and keyboard focus', async ({
   page,
 }) => {
-  const badge = page
-    .locator('.erp-timeline-markers [data-tooltip]')
-    .filter({ hasText: '! 2' })
-    .first();
+  const badge = page.getByLabel(/schedule findings for Machine pump housings/);
   const detail = await badge.getAttribute('data-tooltip');
   expect(detail).toBeTruthy();
   await badge.hover();
