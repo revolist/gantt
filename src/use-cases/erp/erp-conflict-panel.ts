@@ -4,6 +4,8 @@ import {
   createDialogButton,
   createDialogCloseButton,
 } from '@revolist/ui';
+import { renderPreactInto } from '@revolist/ui/preact-mount';
+import { renderErpSegments } from './erp-cockpit-views';
 import arrowDown from '@fortawesome/fontawesome-free/svgs/solid/arrow-down.svg?url';
 import arrowRight from '@fortawesome/fontawesome-free/svgs/solid/arrow-right.svg?url';
 import box from '@fortawesome/fontawesome-free/svgs/solid/box-open.svg?url';
@@ -409,8 +411,6 @@ export function mountErpConflictPanel(
     close,
   );
   const filters = element(document, 'div', 'erp-conflict-filters');
-  filters.setAttribute('role', 'group');
-  filters.setAttribute('aria-label', t('Filter conflicts by severity'));
   const catalogLegend = element(
     document,
     'div',
@@ -526,24 +526,26 @@ export function mountErpConflictPanel(
       ['blocking', 'Blocking'],
       ['warning', 'Warning'],
     ] as const;
-    const buttons = labels.map(([key, label]) => {
+    const choices = labels.map(([value, label]) => {
       const amount =
-        key === 'all'
+        value === 'all'
           ? items.length
-          : items.filter(({ conflict }) => conflict.severity === key).length;
-      const button = command(
-        t('{label} {count}', { label: t(label), count: amount }),
-        () => {
-          filter = key;
-          render();
-        },
-      );
-      button.classList.add('erp-conflict-filters__choice');
-      button.dataset.control = `filter-${key}`;
-      button.setAttribute('aria-pressed', String(key === filter));
-      return button;
+          : items.filter(({ conflict }) => conflict.severity === value).length;
+      return {
+        value,
+        label: t('{label} {count}', { label: t(label), count: amount }),
+        buttonAttributes: { 'data-control': `filter-${value}` },
+      };
     });
-    filters.replaceChildren(...buttons);
+    renderErpSegments(filters, {
+      ariaLabel: t('Filter conflicts by severity'),
+      value: filter,
+      options: choices,
+      onChange: (value) => {
+        filter = value;
+        render();
+      },
+    });
   }
 
   function renderItem(item: ErpConflictPanelItem) {
@@ -764,6 +766,7 @@ export function mountErpConflictPanel(
     destroy() {
       destroyed = true;
       close(false);
+      renderPreactInto(filters, null);
       dialog.remove();
     },
   };

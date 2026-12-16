@@ -12,7 +12,7 @@
     var(--erp-conflict-warning) 13%,
     var(--rv-ui-surface)
   );
-  --rv-dialog-backdrop: color-mix(in srgb, #182033 20%, transparent);
+  --rv-dialog-backdrop: rgb(18 18 18 / 25%);
   --rv-dialog-width: min(480px, 100vw);
   inset: 0 0 0 auto;
   block-size: 100dvh;
@@ -55,7 +55,7 @@
 .erp-conflict-dialog__header,
 .erp-conflict-dialog__actions {
   flex: none;
-  padding: 16px 20px;
+  padding: 16px 18px;
   background: var(--rv-ui-surface);
 }
 
@@ -94,8 +94,9 @@
 .erp-conflict-dialog__results {
   flex: 1 1 auto;
   min-block-size: 0;
-  padding: 16px;
+  padding: 14px 16px;
   overflow: auto;
+  scrollbar-gutter: stable;
 }
 
 .erp-conflict-dialog__actions {
@@ -144,18 +145,9 @@
   display: none;
 }
 
-.erp-conflict-filters .erp-conflict-filters__choice {
-  border-radius: 999px;
-}
-
-.erp-conflict-filters__choice[aria-pressed='true'] {
-  color: var(--rv-ui-accent-text);
-  border-color: color-mix(
-    in srgb,
-    var(--rv-ui-accent) 24%,
-    var(--rv-ui-border)
-  );
-  background: var(--rv-ui-selected-bg);
+.erp-conflict-filters .rv-segmented-switch-item {
+  padding-inline: 10px;
+  font-size: 12px;
 }
 
 .erp-conflict-group {
@@ -175,8 +167,7 @@
   min-inline-size: 0;
   display: grid;
   gap: 10px;
-  padding: 14px 16px;
-  border: 1px solid var(--rv-ui-border);
+  padding: 12px 14px;
   border-radius: 12px;
   background: var(--rv-ui-surface);
 }
@@ -202,8 +193,10 @@
 
 .erp-conflict-icon {
   align-self: start;
-  display: inline-flex;
-  padding: 8px;
+  display: grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
   border-radius: 8px;
   background: var(--erp-conflict-tint, var(--erp-conflict-canvas));
 }

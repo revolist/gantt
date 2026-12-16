@@ -17,6 +17,9 @@ import {
 } from '@revolist/revogrid-pro';
 import { badgeClassName } from '@revolist/ui';
 import { ERP_GANTT_CONFIG } from './erp.data';
+import type { ErpConflict } from './erp-conflicts';
+
+export type ErpTimelineIssues = ReadonlyMap<string, readonly ErpConflict[]>;
 
 export type ErpZoom = 'days' | 'weeks' | 'months';
 
@@ -138,10 +141,15 @@ function operationState(row: {
 }
 
 export function createErpTimelineColumns(
-  blockingRows?: ReadonlySet<string>,
+  issues?: ErpTimelineIssues,
 ): ColumnRegular[] {
   return [
-    { ...createDefaultTaskTableColumn('name'), name: 'Operation', size: 282 },
+    {
+      ...createDefaultTaskTableColumn('name'),
+      name: 'Operation',
+      size: 304,
+      cellProperties: ({ model }) => ({ title: model.name }),
+    },
     {
       prop: 'orderNumber',
       name: 'Order',
@@ -153,10 +161,14 @@ export function createErpTimelineColumns(
     {
       prop: 'workCenter',
       name: 'Work center',
-      size: 111,
+      size: 119,
       readonly: true,
       cellTemplate: (h, { model }) =>
-        h('span', { class: 'erp-work-center' }, model.workCenter ?? '—'),
+        h(
+          'span',
+          { class: 'erp-work-center', title: model.workCenter },
+          model.workCenter ?? '—',
+        ),
     },
     {
       prop: 'statusLabel',
@@ -165,17 +177,31 @@ export function createErpTimelineColumns(
       readonly: true,
       cellTemplate: (h, { model }) => {
         const [state, label] = operationState(model);
-        const blocking = blockingRows?.has(String(model.id));
-        const displayState = blocking && state !== 'hold' ? 'conflict' : state;
-        const displayLabel = displayState === 'conflict' ? 'Conflict' : label;
-        return h(
-          'span',
-          {
-            class: `${badgeClassName({ variant: 'neutral' })} erp-state erp-state--${displayState}`,
-            title: displayLabel,
-          },
-          displayLabel,
-        );
+        const markers = issues?.get(String(model.id)) ?? [];
+        const tone = markers.some(({ severity }) => severity === 'blocking')
+          ? 'blocking'
+          : 'warning';
+        return h('span', { class: 'erp-state-cell' }, [
+          h(
+            'span',
+            {
+              class: `${badgeClassName({ variant: 'neutral' })} erp-state erp-state--${state}`,
+              title: label,
+            },
+            label,
+          ),
+          markers.length
+            ? h(
+                'span',
+                {
+                  class: `erp-state-issue erp-issue-pill erp-issue-pill--${tone}`,
+                  title: markers.map(({ title }) => title).join(', '),
+                  'aria-label': `${markers.length} schedule findings`,
+                },
+                String(markers.length),
+              )
+            : null,
+        ]);
       },
     },
   ];
@@ -195,26 +221,30 @@ const barPalettes: Record<State, readonly [string, string, string?]> = {
   commit: ['#b95608', '#8a4207'],
 };
 
+const mutedBarPalettes: typeof barPalettes = {
+  done: ['#496457', '#374c42'],
+  active: ['#606060', '#484848'],
+  'on-plan': ['#666666', '#4b4b4b'],
+  ready: ['#536660', '#3c5249'],
+  booked: ['#536660', '#3c5249'],
+  hold: ['#944952', '#79363e'],
+  risk: ['#98545b', '#733b42'],
+  conflict: ['#666666', '#474747'],
+  planned: ['#404040', '#343434', '#efefef'],
+  gate: ['#929292', '#707070', '#191919'],
+  commit: ['#8c6747', '#725236'],
+};
+
 function cockpitBarColors(
   row: GanttGridRow & { statusLabel?: string },
-  blockingRows?: ReadonlySet<string>,
+  dark: boolean,
 ): GanttTaskBarColor {
   const [state] = operationState(row);
-  const blocking = blockingRows?.has(row.id);
-  const displayState =
-    blocking && state !== 'hold' && row.taskKind === 'task'
-      ? 'conflict'
-      : state;
-  const [barColor, progressColor, textColor = '#fff'] =
-    barPalettes[displayState];
+  const [barColor, progressColor, textColor = '#fff'] = (
+    dark ? mutedBarPalettes : barPalettes
+  )[state];
 
-  return {
-    barColor,
-    progressColor,
-    borderColor: blocking ? '#e5484d' : barColor,
-    textColor,
-    className: `erp-bar--${displayState}`,
-  };
+  return { barColor, progressColor, textColor, className: `erp-bar--${state}` };
 }
 
 export interface ErpTimelineOptions {
@@ -222,7 +252,8 @@ export interface ErpTimelineOptions {
   readonly showCriticalPath: boolean;
   readonly zoom: ErpZoom;
   readonly resourcePlanning?: boolean;
-  readonly blockingRows?: ReadonlySet<string>;
+  readonly issues?: ErpTimelineIssues;
+  readonly dark?: boolean;
 }
 
 export function erpTimelineBaseRowSize({
@@ -240,7 +271,8 @@ export function createErpTimelineConfig({
   showCriticalPath,
   zoom,
   resourcePlanning,
-  blockingRows,
+  issues,
+  dark = false,
 }: ErpTimelineOptions): GanttPluginConfig {
   return {
     ...ERP_GANTT_CONFIG,
@@ -267,16 +299,44 @@ export function createErpTimelineConfig({
       showTaskLabels: 'tasks',
       taskLabelPlacement: 'auto',
       timeRanges: [],
-      taskBarColorHook: ({ row }) => cockpitBarColors(row, blockingRows),
+      taskBarColorHook: ({ row }) => cockpitBarColors(row, dark),
       taskBarContentHook: ({ h, row, defaultContent }) => {
-        const slip = row.finishVarianceDays;
-        if (!showBaseline || !slip || slip < 0 || row.taskKind !== 'task') {
-          return defaultContent;
-        }
-        const days = Math.round(slip * 10) / 10;
+        if (row.taskKind !== 'task') return defaultContent;
+        const findings = issues?.get(row.id) ?? [];
+        const slip = showBaseline ? (row.finishVarianceDays ?? 0) : 0;
+        const remaining =
+          slip > 0
+            ? findings.filter(({ kind }) => kind !== 'baseline-slip')
+            : findings;
+        if (!remaining.length && slip <= 0) return defaultContent;
+        const tone = remaining.some(({ severity }) => severity === 'blocking')
+          ? 'blocking'
+          : 'warning';
         return [
           ...defaultContent,
-          h('span', { class: 'erp-timeline-slip' }, `+${days}d`),
+          h('span', { class: 'erp-timeline-markers' }, [
+            remaining.length
+              ? h(
+                  'span',
+                  {
+                    class: `erp-issue-pill erp-issue-pill--${tone}`,
+                    title: remaining.map(({ title }) => title).join(', '),
+                    'aria-label': `${remaining.length} schedule findings`,
+                  },
+                  `! ${remaining.length}`,
+                )
+              : null,
+            slip > 0
+              ? h(
+                  'span',
+                  {
+                    class: 'erp-issue-pill erp-issue-pill--slip',
+                    title: 'Slip vs baseline',
+                  },
+                  `+${Math.round(slip * 10) / 10}d`,
+                )
+              : null,
+          ]),
         ];
       },
     },

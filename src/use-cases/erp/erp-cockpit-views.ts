@@ -1,4 +1,10 @@
 import { createControl } from '@revolist/ui';
+import { renderPreactInto } from '@revolist/ui/preact-mount';
+import {
+  SegmentedSwitch,
+  type SegmentedSwitchProps,
+} from '@revolist/ui/segmented-switch/index';
+import { h } from 'preact';
 import type { ErpCockpitRow } from './erp-diagnostics';
 import type { GanttPlugin } from '@revolist/gantt';
 
@@ -25,24 +31,11 @@ export function button(text: string, action: () => void, variant = '') {
   return control;
 }
 
-export function timelineSwitch(
-  text: string,
-  checked: boolean,
-  update: (value: boolean) => void,
+export function renderErpSegments<T extends string>(
+  host: HTMLElement,
+  props: SegmentedSwitchProps<T>,
 ) {
-  const label = element('label', 'rv-switch-label erp-cockpit-switch');
-  const input = createControl(document, 'input', {
-    type: 'checkbox',
-    role: 'switch',
-    class: 'rv-switch-input',
-  });
-  input.checked = checked;
-  input.addEventListener('change', () => update(input.checked));
-  const track = element('span', 'rv-switch-track');
-  track.setAttribute('aria-hidden', 'true');
-  track.append(element('span', 'rv-switch-thumb'));
-  label.append(input, track, document.createTextNode(text));
-  return label;
+  renderPreactInto(host, h(SegmentedSwitch<T>, { ...props, role: 'group' }));
 }
 
 export function renderErpTable(
