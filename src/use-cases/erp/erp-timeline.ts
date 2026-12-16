@@ -123,7 +123,7 @@ const states: Readonly<Record<string, readonly [State, string, string]>> = {
   'On schedule': ['on-plan', 'On plan', 'in-progress'],
 };
 
-function operationState(row: {
+export function erpOperationState(row: {
   statusLabel?: string;
   workflowStatusKey?: string;
   workflowStatus?: string;
@@ -183,7 +183,7 @@ export function createErpTimelineColumns(
       size: 101,
       readonly: true,
       cellTemplate: (h, { model }) => {
-        const [state, label] = operationState(model);
+        const [state, label] = erpOperationState(model);
         const markers = issues?.get(String(model.id)) ?? [];
         const tone = markers.some(({ severity }) => severity === 'blocking')
           ? 'blocking'
@@ -246,7 +246,7 @@ function cockpitBarColors(
   row: GanttGridRow & { statusLabel?: string },
   dark: boolean,
 ): GanttTaskBarColor {
-  const [state] = operationState(row);
+  const [state] = erpOperationState(row);
   const [barColor, progressColor, textColor = '#fff'] = (
     dark ? mutedBarPalettes : barPalettes
   )[state];

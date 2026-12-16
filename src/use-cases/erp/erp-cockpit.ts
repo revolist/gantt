@@ -14,7 +14,11 @@ import plusIcon from '@fortawesome/fontawesome-free/svgs/solid/plus.svg?url';
 import cogIcon from '@fortawesome/fontawesome-free/svgs/solid/gear.svg?url';
 import filterIcon from '@fortawesome/fontawesome-free/svgs/solid/filter.svg?url';
 import warningIcon from '@fortawesome/fontawesome-free/svgs/solid/triangle-exclamation.svg?url';
-import { createSchedulerEngine, type GanttPlugin } from '@revolist/gantt';
+import {
+  createSchedulerEngine,
+  type GanttPlugin,
+  type TaskWorkflowStatus,
+} from '@revolist/gantt';
 import { observeCurrentTheme } from '../../theme';
 import {
   industryGridTheme,
@@ -54,7 +58,6 @@ import {
   button,
   element,
   mountNewOrderDialog,
-  erpBoardSource,
   mountErpBoard,
   renderErpTable,
   renderErpSegments,
@@ -253,11 +256,25 @@ export function mountErpCockpit(
         industryGridTheme(definition, dark),
         t,
         inspect,
+        moveBoardTasks,
       );
-      board.grid.source = erpBoardSource(rows);
+      board.setRows(rows);
       return;
     }
     ui.supplemental.replaceChildren(renderErpTable(rows, t, inspect));
+  }
+
+  function moveBoardTasks(
+    ids: readonly string[],
+    workflowStatus: TaskWorkflowStatus,
+  ) {
+    if (!plugin?.updateTasks(ids, { workflowStatus })) {
+      ui.notice.textContent = t('The task status could not be updated.');
+      return false;
+    }
+    // Let Kanban finish its native move before replacing its source.
+    refreshAfterEdit();
+    return true;
   }
 
   function chooseView(next: View) {

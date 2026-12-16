@@ -1,6 +1,12 @@
 import { controlAttributes, createControl } from '@revolist/ui';
-import { KanbanPlugin, type KanbanConfig } from '@revolist/kanban';
+import {
+  BEFORE_KANBAN_CARD_MOVE_EVENT,
+  KANBAN_CARD_MOVE_EVENT,
+  KanbanPlugin,
+  type KanbanConfig,
+} from '@revolist/kanban';
 import '@revolist/kanban/styles.css';
+import gripIcon from '@fortawesome/fontawesome-free/svgs/solid/grip-vertical.svg?url';
 import { renderPreactInto } from '@revolist/ui/preact-mount';
 import {
   SegmentedSwitch,
@@ -8,7 +14,8 @@ import {
 } from '@revolist/ui/segmented-switch/index';
 import { h } from 'preact';
 import type { ErpCockpitRow } from './erp-diagnostics';
-import type { GanttPlugin } from '@revolist/gantt';
+import type { GanttPlugin, TaskWorkflowStatus } from '@revolist/gantt';
+import { erpOperationState } from './erp-timeline';
 
 export type ErpTranslate = (text: string) => string;
 
@@ -68,7 +75,7 @@ export function renderErpTable(
     for (const value of [
       row.orderNumber,
       row.workCenter,
-      row.statusLabel,
+      erpOperationState({ ...row, taskKind: row.type })[1],
       row.startDate,
       row.endDate,
     ]) {
@@ -79,18 +86,11 @@ export function renderErpTable(
 }
 
 const lanes = [
-  { id: 'planned', title: 'Planned' },
-  { id: 'active', title: 'Active' },
-  { id: 'hold', title: 'Hold' },
-  { id: 'done', title: 'Done' },
+  { id: 'planned', title: 'Planned', workflowStatus: 'not-started' },
+  { id: 'active', title: 'Active', workflowStatus: 'in-progress' },
+  { id: 'hold', title: 'Hold', workflowStatus: 'blocked' },
+  { id: 'done', title: 'Done', workflowStatus: 'done' },
 ] as const;
-
-const laneForWorkflow: Record<string, (typeof lanes)[number]['id']> = {
-  'not-started': 'planned',
-  'in-progress': 'active',
-  blocked: 'hold',
-  done: 'done',
-};
 
 export function erpBoardSource(rows: readonly ErpCockpitRow[]) {
   return rows
@@ -98,7 +98,10 @@ export function erpBoardSource(rows: readonly ErpCockpitRow[]) {
     .map((row, order) => ({
       id: String(row.id),
       name: row.name,
-      status: laneForWorkflow[String(row.workflowStatus)] ?? 'planned',
+      status:
+        lanes.find(
+          ({ workflowStatus }) => workflowStatus === row.workflowStatus,
+        )?.id ?? 'planned',
       order,
       description: [row.orderNumber, row.workCenter]
         .filter(Boolean)
@@ -111,11 +114,11 @@ export function mountErpBoard(
   theme: string,
   t: ErpTranslate,
   inspect: (id: string) => void,
+  moveTasks: (ids: readonly string[], status: TaskWorkflowStatus) => boolean,
 ) {
   type BoardCard = ReturnType<typeof erpBoardSource>[number];
   const grid = element('revo-grid', 'erp-cockpit-board');
   const config: KanbanConfig<BoardCard> = {
-    readOnly: true,
     addCard: false,
     contextMenu: false,
     swimlaneColumn: false,
@@ -138,10 +141,46 @@ export function mountErpBoard(
             },
             card.name,
           ),
+          h('img', {
+            class: 'erp-cockpit-board-grip',
+            src: gripIcon,
+            alt: '',
+            draggable: false,
+            'aria-hidden': 'true',
+          }),
           h('small', {}, card.description),
         ]),
     },
   };
+  const events = new AbortController();
+  const orderByCardId = new Map<string, number>();
+  grid.addEventListener(
+    BEFORE_KANBAN_CARD_MOVE_EVENT,
+    (event) => {
+      const { cardIds, previousLocations, target } = event.detail;
+      const lane = lanes.find(({ id }) => id === target.columnProp);
+      if (!lane) {
+        event.preventDefault();
+        return;
+      }
+      const ids = cardIds
+        .filter((_, index) => previousLocations[index]?.columnProp !== lane.id)
+        .map(String);
+      if (ids.length && !moveTasks(ids, lane.workflowStatus))
+        event.preventDefault();
+    },
+    { signal: events.signal },
+  );
+  grid.addEventListener(
+    KANBAN_CARD_MOVE_EVENT,
+    (event) => {
+      for (const { id, order } of event.detail.changedCards) {
+        if (typeof id === 'string' && typeof order === 'number')
+          orderByCardId.set(id, order);
+      }
+    },
+    { signal: events.signal },
+  );
   grid.theme = theme;
   grid.hideAttribution = true;
   grid.plugins = [KanbanPlugin];
@@ -164,7 +203,19 @@ export function mountErpBoard(
   host.append(grid);
   const resize = new ResizeObserver(fitColumns);
   resize.observe(host);
-  return { grid, destroy: () => resize.disconnect() };
+  return {
+    grid,
+    setRows(rows: readonly ErpCockpitRow[]) {
+      grid.source = erpBoardSource(rows).map((card) => ({
+        ...card,
+        order: orderByCardId.get(card.id) ?? card.order,
+      }));
+    },
+    destroy() {
+      events.abort();
+      resize.disconnect();
+    },
+  };
 }
 
 export function mountNewOrderDialog(

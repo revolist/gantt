@@ -50,7 +50,7 @@ test('shows live alternate views and creates a searchable order', async ({
           ).length,
       ),
     )
-    .toBe(4);
+    .toBe(7);
   await page.setViewportSize({ width: 1440, height: 800 });
   await page.getByRole('button', { name: 'Board' }).click();
   const board = page.locator('revo-grid.erp-cockpit-board.kanban-plugin');
@@ -143,4 +143,64 @@ test('shows canvas conflict details on hover and keyboard focus', async ({
   await badge.focus();
   await expect(tooltip).toBeVisible();
   await expect(page.getByRole('tooltip')).toHaveCount(1);
+});
+
+test('dragging a Board card updates Gantt and a rejected move stays put', async ({
+  page,
+}) => {
+  const operation = 'Factory acceptance test';
+  await page.getByRole('button', { name: 'Board', exact: true }).click();
+  const board = page.locator('revo-grid.erp-cockpit-board');
+  const gantt = page.locator('revo-grid.erp-cockpit-gantt');
+  const card = board.locator('[data-kanban-card-id="wo-8042-fat"]');
+  const currentLane = () =>
+    card.evaluate((element) =>
+      element
+        .closest('[data-kanban-column-prop]')
+        ?.getAttribute('data-kanban-column-prop'),
+    );
+  async function dragTo(taskId: string) {
+    const handle = card.locator('.erp-cockpit-board-grip');
+    const target = board.locator(`[data-kanban-card-id="${taskId}"]`);
+    const [start, end] = await Promise.all([
+      handle.boundingBox(),
+      target.boundingBox(),
+    ]);
+    if (!start || !end) throw new Error('Kanban drag target is missing');
+    await page.mouse.move(
+      start.x + start.width / 2,
+      start.y + start.height / 2,
+    );
+    await page.mouse.down();
+    await page.mouse.move(end.x + end.width / 2, end.y + end.height - 4, {
+      steps: 15,
+    });
+    await page.mouse.up();
+  }
+  await expect.poll(currentLane).toBe('planned');
+  await dragTo('wo-8041-machine');
+  await expect.poll(currentLane).toBe('active');
+
+  await gantt.evaluate((element) => {
+    element.addEventListener(
+      'gantt-before-task-change',
+      (event) => event.preventDefault(),
+      {
+        once: true,
+      },
+    );
+  });
+  await dragTo('wo-8041-assembly');
+  await expect(
+    page
+      .getByRole('status')
+      .filter({ hasText: 'The task status could not be updated.' }),
+  ).toBeVisible();
+  await expect.poll(currentLane).toBe('active');
+
+  await card.getByRole('button', { name: operation }).click();
+  const row = gantt.getByRole('row', {
+    name: /^Factory acceptance test WO-8042 Test bay/,
+  });
+  await expect(row.getByRole('gridcell', { name: /^Active/ })).toBeVisible();
 });

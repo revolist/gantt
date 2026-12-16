@@ -598,8 +598,20 @@
 }
 .erp-cockpit-board-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   align-content: center;
+  gap: 2px 6px;
   min-inline-size: 0;
+}
+.erp-cockpit-board-grip {
+  width: 10px;
+  height: 13px;
+  opacity: 0.4;
+  pointer-events: none;
+}
+.erp-cockpit[data-theme='dark'] .erp-cockpit-board-grip {
+  filter: invert(1);
 }
 .erp-cockpit-board-card .rv-btn {
   justify-self: start;
@@ -610,6 +622,7 @@
   text-align: start;
 }
 .erp-cockpit-board-card small {
+  grid-column: 1 / -1;
   color: var(--erp-muted);
 }
 .erp-cockpit-order-form label {
