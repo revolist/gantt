@@ -367,26 +367,68 @@ export const ERP_CALENDARS: CalendarEntity[] = [
     hoursPerDay: 16,
   },
 ];
-export const ERP_RESOURCES: ResourceEntity[] = [
-  ['planner', 'Marta Silva', 'Production planner', 64],
-  ['cnc-team', 'CNC Cell 07', 'Machine cell', 155],
-  ['assembly-team', 'Line A crew', 'Assembly crew', 128],
-  ['electrical-team', 'Electrical team', 'Panel technicians', 116],
-  ['controls', 'Inês Costa', 'Controls engineer', 98],
-  ['quality', 'Rui Gomes', 'Quality lead', 86],
-  ['logistics', 'Joana Reis', 'Logistics coordinator', 72],
-].map(
-  ([id, name, role, hourlyCost]) =>
-    ({
-      id,
-      name,
-      role,
-      calendarId: CALENDAR_ID,
-      allocationCapacity: 1,
-      hourlyCost,
-    }) as ResourceEntity,
-);
-const resourceFor = (workCenter: string) =>
+export const ERP_RESOURCES: ResourceEntity[] = (
+  [
+    [
+      'planner',
+      'Marta Silva',
+      'Production planner',
+      64,
+      new URL('./avatars/marta-silva.webp', import.meta.url).href,
+    ],
+    [
+      'cnc-team',
+      'CNC Cell 07',
+      'Machine cell',
+      155,
+      new URL('./avatars/cnc-cell.webp', import.meta.url).href,
+    ],
+    [
+      'assembly-team',
+      'Line A crew',
+      'Assembly crew',
+      128,
+      new URL('./avatars/line-a-crew.webp', import.meta.url).href,
+    ],
+    [
+      'electrical-team',
+      'Electrical team',
+      'Panel technicians',
+      116,
+      new URL('./avatars/electrical-team.webp', import.meta.url).href,
+    ],
+    [
+      'controls',
+      'Inês Costa',
+      'Controls engineer',
+      98,
+      new URL('./avatars/ines-costa.webp', import.meta.url).href,
+    ],
+    [
+      'quality',
+      'Rui Gomes',
+      'Quality lead',
+      86,
+      new URL('./avatars/rui-gomes.webp', import.meta.url).href,
+    ],
+    [
+      'logistics',
+      'Joana Reis',
+      'Logistics coordinator',
+      72,
+      new URL('./avatars/joana-reis.webp', import.meta.url).href,
+    ],
+  ] satisfies [string, string, string, number, string?][]
+).map(([id, name, role, hourlyCost, avatarUrl]) => ({
+  id,
+  name,
+  role,
+  calendarId: CALENDAR_ID,
+  allocationCapacity: 1,
+  hourlyCost,
+  avatarUrl,
+}));
+const resourceFor = (workCenter = '') =>
   workCenter === 'CNC cell'
     ? 'cnc-team'
     : workCenter === 'Line A'
@@ -442,6 +484,7 @@ const approvedDates: Record<string, readonly [string, string]> = {
   'wo-8041-coating': ['2026-08-25', '2026-08-28'],
   'wo-8041-assembly': ['2026-08-31', '2026-09-04'],
   'wo-8041-quality': ['2026-09-07', '2026-09-07'],
+  'wo-8042-fat': ['2026-09-15', '2026-09-17'],
   delivery: ['2026-09-18', '2026-09-28'],
   'delivery-pack': ['2026-09-18', '2026-09-22'],
   'delivery-dock': ['2026-09-23', '2026-09-23'],

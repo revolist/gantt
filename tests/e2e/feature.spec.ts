@@ -267,18 +267,34 @@ for (const useCase of industryUseCases) {
     expect(bounds?.gridWidth).toBeGreaterThanOrEqual(1_190);
     expect(bounds?.gridHeight).toBeGreaterThanOrEqual(500);
 
-    const baseline = page.getByRole('button', {
-      name: 'Baseline',
-      exact: true,
-    });
-    const criticalPath = page.getByRole('button', {
-      name: 'Critical path',
-      exact: true,
-    });
-    await baseline.click();
-    await expect(baseline).toHaveAttribute('aria-pressed', 'true');
-    await criticalPath.click();
-    await expect(criticalPath).toHaveAttribute('aria-pressed', 'false');
+    if (useCase.id === 'industry-erp') {
+      const settings = page.getByRole('combobox', {
+        name: 'Timeline settings',
+      });
+      await settings.click();
+      const baseline = page.getByRole('option', { name: 'Baseline' });
+      const criticalPath = page.getByRole('option', { name: 'Critical path' });
+      await expect(baseline).toHaveAttribute('aria-selected', 'true');
+      await baseline.click();
+      await expect(baseline).toHaveAttribute('aria-selected', 'false');
+      await criticalPath.click();
+      await expect(criticalPath).toHaveAttribute('aria-selected', 'false');
+      await page.keyboard.press('Escape');
+      await expect(settings).toHaveAttribute('aria-expanded', 'false');
+    } else {
+      const baseline = page.getByRole('button', {
+        name: 'Baseline',
+        exact: true,
+      });
+      const criticalPath = page.getByRole('button', {
+        name: 'Critical path',
+        exact: true,
+      });
+      await baseline.click();
+      await expect(baseline).toHaveAttribute('aria-pressed', 'true');
+      await criticalPath.click();
+      await expect(criticalPath).toHaveAttribute('aria-pressed', 'false');
+    }
     await expect(visibleBar).toBeVisible();
     expect(errors).toEqual([]);
   });

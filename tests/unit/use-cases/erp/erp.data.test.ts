@@ -9,6 +9,14 @@ import {
   ERP_TASK_IDS,
   ERP_TASKS,
 } from '../../../../src/use-cases/erp/erp.data';
+import {
+  detectErpConflicts,
+  planErpSafeFixes,
+} from '../../../../src/use-cases/erp/erp-conflicts';
+import {
+  erpCockpitRows,
+  erpDiagnosticInput,
+} from '../../../../src/use-cases/erp/erp-diagnostics';
 
 describe('ERP industry Gantt fixture', () => {
   it('keeps stable, unique production task ids and required business fields', () => {
@@ -98,5 +106,70 @@ describe('ERP industry Gantt fixture', () => {
     expect(ERP_INDUSTRY_DEFINITION.columns[2].cellTemplate).toBeTypeOf(
       'function',
     );
+  });
+});
+
+describe('ERP diagnostic fixture', () => {
+  it('uses the live task source even after all rows are removed', () => {
+    expect(erpCockpitRows({ getTaskSourceRows: () => [] })).toEqual([]);
+    expect(erpCockpitRows()).toBe(ERP_TASKS);
+  });
+
+  it('keeps the coating dwell floor and respects a larger authored dependency lag', () => {
+    const dependency = ERP_DEPENDENCIES.find(
+      ({ successorTaskId }) => successorTaskId === 'wo-8041-assembly',
+    )!;
+    const input = (lagDays: number) =>
+      erpDiagnosticInput(ERP_TASKS, {
+        getProjectSnapshot: () => ({
+          id: 'release',
+          name: 'Release',
+          version: '1.0.0',
+          currency: 'EUR',
+          timeZone: 'Europe/Lisbon',
+          primaryCalendarId: ERP_CALENDARS[0].id,
+          updatedAt: '2026-08-26T08:42:00Z',
+          tasks: [],
+          dependencies: [{ ...dependency, lagDays }],
+          resources: ERP_RESOURCES,
+          assignments: ERP_ASSIGNMENTS,
+          calendars: ERP_CALENDARS,
+          baselines: ERP_BASELINES,
+        }),
+      });
+    expect(input(1).dependencies?.[0].minimumWaitDays).toBe(2);
+    expect(input(5).dependencies?.[0].minimumWaitDays).toBe(5);
+  });
+
+  it('reports an actionable capacity overload when two Quality operations use the same day', () => {
+    const updated = ERP_TASKS.map((row) =>
+      row.id === 'delivery-docs'
+        ? { ...row, startDate: '2026-09-18' as const }
+        : row,
+    );
+    const before = detectErpConflicts(erpDiagnosticInput(ERP_TASKS));
+    const after = detectErpConflicts(erpDiagnosticInput(updated));
+    expect(before.some(({ kind }) => kind === 'capacity-overload')).toBe(false);
+    expect(after).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: 'capacity-overload',
+          severity: 'blocking',
+          operationId: 'wo-8042-release',
+          relatedOperationIds: ['delivery-docs'],
+          magnitude: 2,
+        }),
+      ]),
+    );
+  });
+
+  it('offers a schedule-safe move after the test bench calibration', () => {
+    expect(planErpSafeFixes(erpDiagnosticInput(ERP_TASKS))).toEqual([
+      expect.objectContaining({
+        operationId: 'wo-8042-fat',
+        startDate: '2026-09-15',
+        endDate: '2026-09-17',
+      }),
+    ]);
   });
 });

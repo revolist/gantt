@@ -1,321 +1,698 @@
-.industry-gantt-shell--erp {
-  --ig-accent: #2e88a6;
-  --ig-accent-deep: #17283b;
-  --ig-border: #aeb8c3;
-  --ig-muted: #5c6876;
-  --ig-text: #162231;
-  border-color: #9eabb8;
-  border-radius: 3px;
-  background: #f4f6f8;
-  box-shadow: 0 10px 28px rgba(20, 33, 49, 0.14);
-}
-
-.industry-gantt-shell--erp .industry-gantt-header {
-  grid-template-columns: minmax(420px, 1fr) minmax(470px, 0.9fr);
-  gap: 18px;
-  min-height: 99px;
-  padding: 11px 14px 22px;
-  border-bottom-color: #425267;
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px) 0
-      0 / 28px 28px,
-    linear-gradient(115deg, #101b29, #17283b 64%, #1e3347);
-}
-
-.industry-gantt-shell--erp .industry-gantt-identity {
-  gap: 10px;
-}
-
-.industry-gantt-shell--erp .industry-gantt-mark {
-  flex-basis: 31px;
-  width: 31px;
-  height: 31px;
-  border: 1px solid #60758a;
-  border-radius: 2px;
-  color: #bfe9f2;
-  background: rgba(9, 19, 29, 0.34);
-  box-shadow: none;
-  font-size: 9px;
-  letter-spacing: 0.08em;
-}
-
-.industry-gantt-shell--erp .industry-gantt-product {
-  margin-bottom: 3px;
-  color: #77c5d7;
-  font-size: 9px;
-  letter-spacing: 0.13em;
-}
-
-.industry-gantt-shell--erp .industry-gantt-title {
-  color: #f4f7fa;
-  font-size: 19px;
-  font-weight: 680;
-  letter-spacing: -0.012em;
-}
-
-.industry-gantt-shell--erp .industry-gantt-subtitle {
-  margin-top: 4px;
-  color: #aebac8;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 9px;
-  letter-spacing: 0.015em;
-}
-
-.industry-gantt-shell--erp .industry-gantt-metrics {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0;
-  overflow: hidden;
-  border: 1px solid #45586d;
-  border-radius: 2px;
-  background: rgba(8, 18, 28, 0.26);
-}
-
-.industry-gantt-shell--erp .industry-gantt-metric {
-  padding: 8px 10px 7px;
-  border: 0;
-  border-left: 1px solid #45586d;
-  border-radius: 0;
-  background: transparent;
-}
-
-.industry-gantt-shell--erp .industry-gantt-metric:first-child {
-  border-left: 0;
-}
-
-.industry-gantt-shell--erp .industry-gantt-metric__value {
-  color: #f1f5f8;
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-}
-
-.industry-gantt-shell--erp .industry-gantt-metric__label {
-  margin-top: 5px;
-  color: #8fa0b2;
-  font-size: 8px;
-  letter-spacing: 0.08em;
-}
-
-.industry-gantt-shell--erp
-  .industry-gantt-metric--positive
-  .industry-gantt-metric__value {
-  color: #77d4bf;
-}
-
-.industry-gantt-shell--erp
-  .industry-gantt-metric--warning
-  .industry-gantt-metric__value {
-  color: #efbd73;
-}
-
-.industry-gantt-shell--erp
-  .industry-gantt-metric--danger
-  .industry-gantt-metric__value {
-  color: #ff8b80;
-}
-
-.industry-gantt-shell--erp .industry-gantt-sync {
-  right: 14px;
-  bottom: 6px;
-  color: #91a1b3;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 8px;
-  letter-spacing: 0.025em;
-}
-
-.industry-gantt-shell--erp .industry-gantt-sync__dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 1px;
-  background: #67c6a8;
-  box-shadow: none;
-}
-
-.industry-gantt-shell--erp .industry-gantt-toolbar {
-  flex-basis: 39px;
-  gap: 6px;
-  padding: 5px 9px;
-  border-bottom-color: #b6c0ca;
-  background: #e7ebef;
-  box-shadow: inset 0 1px #fff;
-}
-
-.industry-gantt-shell--erp .industry-gantt-toolbar__label {
-  display: inline-flex;
-  max-width: 420px;
-  align-items: center;
-  margin-right: auto;
-  padding: 5px 9px;
-  border-left: 3px solid #2e88a6;
-  color: #344254;
-  background: #f6f8fa;
-  font-size: 9px;
-  font-weight: 760;
-  letter-spacing: 0.055em;
-  text-transform: uppercase;
-}
-
-.industry-gantt-shell--erp .industry-gantt-toolbar__label::before {
-  margin-right: 8px;
-  color: #778493;
-  content: 'VIEW  03 /';
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 8px;
-  font-weight: 650;
-}
-
-.industry-gantt-shell--erp .industry-gantt-toolbar__legend {
-  margin-right: 2px;
-  padding: 4px 8px;
-  border: 1px solid #c7a39f;
-  color: #823b35;
-  background: #f8ecea;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.025em;
-}
-
-.industry-gantt-shell--erp .industry-gantt-toolbar__legend::before {
-  width: 6px;
-  height: 6px;
-  border-radius: 1px;
-  background: #c14f46;
-}
-
-.industry-gantt-shell--erp .industry-gantt-toggle {
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-
-.industry-gantt-shell--erp
-  .industry-gantt-grid
-  revogr-data
-  .rgCell.erp-grid-cell {
+.erp-cockpit-angular-host {
   display: flex;
+  width: 100%;
   height: 100%;
-  align-items: center;
+  min-height: 0;
+}
+
+.erp-cockpit {
+  --erp-page: #f4f5f8;
+  --erp-surface: #fff;
+  --erp-text: #242a3b;
+  --erp-muted: #555e72;
+  --erp-border: #e2e5ed;
+  --erp-grid-line: #ebedf3;
+  --erp-subtle: #f8f9fc;
+  --erp-conflict-arrow: #bd670e;
+  --erp-issue-blocking: #a12636;
+  --erp-issue-blocking-bg: #fbe5e8;
+  --erp-issue-warning: #85500b;
+  --erp-issue-warning-bg: #fff0d6;
+  --erp-accent: #5050e8;
+  --rv-ui-accent: var(--erp-accent);
+  --rv-ui-accent-hover: #4140ce;
+  --rv-ui-accent-text: #4947dc;
+  --rv-ui-control-height: 36px;
+  --gantt-dependency-stroke-critical: #e48a13;
   box-sizing: border-box;
-  padding-top: 0;
-  padding-bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  min-height: 520px;
+  padding: 4px;
+  background: var(--erp-page);
+  color: var(--erp-text);
+  font:
+    13px/1.35 Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  color-scheme: light;
+
+  &[data-theme='dark'] {
+    --erp-page: #202020;
+    --erp-surface: #272727;
+    --erp-subtle: #2c2c2c;
+    --erp-text: #f0f0f0;
+    --erp-muted: #c4c4c4;
+    --erp-border: #414141;
+    --erp-grid-line: #373737;
+    --erp-conflict-arrow: #e9b46b;
+    --erp-issue-blocking: #f0b2b8;
+    --erp-issue-blocking-bg: #483137;
+    --erp-issue-warning: #f0cf9a;
+    --erp-issue-warning-bg: #44392a;
+    --erp-accent: #dedede;
+    color-scheme: dark;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
 }
 
-.industry-gantt-shell--erp .industry-gantt-grid {
-  --revo-grid-background: #fff;
-  --revo-grid-text: #162131;
-  --revo-grid-border: #d6dce1;
-  --revo-grid-header-bg: #fbfcfd;
-  --revo-grid-header-color: #172131;
-  --revo-grid-header-border: #d4dbe0;
-  --revo-grid-cell-border: #dce1e5;
-  --revo-grid-cell-vertical-border: #d7dde2;
-  --revo-grid-row-hover: #f4f7f9;
-  --revo-grid-row-headers-bg: #fbfcfd;
-  --revo-grid-row-headers-color: #182433;
-  --revo-grid-header-font-size: 14px;
-  --revo-grid-header-font-weight: 400;
-  --revo-grid-header-text-align: center;
+.erp-cockpit-actions,
+.erp-cockpit-toolbar,
+.erp-cockpit-footer,
+.erp-cockpit-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.industry-gantt-shell--erp
-  .industry-gantt-grid
-  revogr-viewport-scroll.colPinEnd {
-  width: 64% !important;
+.erp-cockpit-actions {
+  flex-wrap: wrap;
+  justify-content: end;
+}
+.erp-cockpit-search {
+  width: min(360px, 40vw);
+  min-width: 0;
+}
+.erp-cockpit-search .rv-search-input {
+  min-width: 0;
+  flex: 1;
+}
+.erp-cockpit-search .rv-search-action-bar__actions {
+  flex: none;
+}
+.erp-cockpit-panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--erp-border);
+  border-radius: 16px;
+  background: var(--erp-surface);
+  box-shadow:
+    0 1px 2px rgb(20 24 40 / 5%),
+    0 8px 24px rgb(20 24 40 / 4%);
+}
+.erp-cockpit-commandbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--erp-border);
+}
+.erp-cockpit-view-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.erp-cockpit-view-controls .erp-cockpit-icon-button {
+  --rv-control-height: 31px;
+  flex: none;
+  inline-size: 31px;
+  block-size: 31px;
+  padding-inline: 0;
+}
+.erp-cockpit-toolbar {
+  flex-wrap: wrap;
+}
+.erp-cockpit .erp-cockpit-settings .dropdown-trigger {
+  position: relative;
+  display: grid;
+  place-items: center;
+  place-content: center;
+  inline-size: 34px;
+  block-size: 34px;
+  min-block-size: 34px;
+  padding: 0;
+  background: var(--rv-ui-btn-outline-bg);
+
+  &:hover,
+  &[aria-expanded='true'] {
+    background: var(--rv-ui-btn-outline-bg-hover);
+  }
+}
+.erp-cockpit .erp-cockpit-settings .erp-cockpit-icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.erp-cockpit-settings-popup {
+  min-inline-size: 168px;
+}
+.erp-cockpit-conflicts {
+  margin-inline-start: auto;
+  --rv-ui-danger-surface: var(--erp-issue-blocking-bg);
+  --rv-ui-danger: var(--erp-issue-blocking);
+}
+.erp-cockpit-alert-icon {
+  inline-size: 13px;
+  block-size: 13px;
+  flex: none;
+  background: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+.erp-cockpit-search .erp-cockpit-filter {
+  width: auto;
+  min-inline-size: 104px;
+  padding-inline: 8px;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.erp-cockpit-filter .erp-cockpit-icon {
+  width: 10px;
+  height: 10px;
+}
+.erp-cockpit-filter[aria-pressed='true'] {
+  background: var(--rv-ui-selected-bg);
+  border-color: var(--rv-ui-border-strong);
+  color: var(--rv-ui-selected-accent-fg);
 }
 
-.industry-gantt-shell--erp .erp-work-order {
+.erp-cockpit-gantt {
+  flex: 1;
   display: block;
   width: 100%;
-  overflow: hidden;
-  color: #2b3b4c;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 10px;
-  font-weight: 750;
-  letter-spacing: 0.01em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  min-height: 0;
+  --revo-grid-background: var(--erp-surface);
+  --revo-grid-text: var(--erp-text);
+  --revo-grid-font-size: 13px;
+  --revo-grid-border: var(--erp-border);
+  --revo-grid-cell-border: var(--erp-grid-line);
+  --revo-grid-cell-vertical-border: var(--erp-grid-line);
+  --revo-grid-header-border: var(--erp-border);
+  --rg-tree-indent-size: 16px;
+  --rg-tree-leaf-offset: 22px;
+  --revo-grid-header-bg: var(--erp-surface);
+  --revo-grid-header-color: var(--erp-muted);
+  --revo-grid-header-font-size: 12px;
+  --gantt-bar-mix-bg: var(--erp-surface);
+}
+.erp-cockpit-gantt.gantt-plugin {
+  --gantt-project-line: #5550e6;
+  --gantt-dependency-stroke-critical: #bc7318;
+  --gantt-dependency-stroke-draft-invalid: var(--erp-conflict-arrow);
+
+  .gantt-bar--warning:not(:focus-visible) {
+    outline: none;
+  }
+
+  .gantt-bar--task:not(.erp-bar--planned) {
+    border-color: transparent;
+  }
+
+  .gantt-bar--task.gantt-bar--critical:not(.erp-bar--planned) {
+    background: var(--gantt-bar-color);
+  }
+
+  .gantt-dependency.is-critical .gantt-dependency__stroke,
+  .gantt-dependency[data-violated] .gantt-dependency__stroke {
+    stroke-width: 1.75px;
+    stroke-dasharray: none;
+  }
+}
+.erp-cockpit-gantt {
+  .rgHeaderCell {
+    font-weight: 600;
+  }
+
+  .gantt-task-name-cell > .rv-tree-cell,
+  .gantt-task-name-cell .rv-tree-cell__value {
+    align-items: center;
+  }
+
+  .gantt-task-name-cell .rv-tree-cell__value > .cell-wrapper {
+    position: relative;
+    display: block;
+    height: auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    &:has(> .revo-draggable) {
+      padding-inline-start: 17px;
+    }
+  }
+
+  .gantt-task-name-cell .revo-draggable {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block: 0;
+    inline-size: 15px;
+    opacity: 0;
+  }
+
+  .rgRow:hover .revo-draggable,
+  .gantt-task-name-cell:focus-within .revo-draggable {
+    opacity: 1;
+  }
+
+  .gantt-task-name-cell .tree-toggle {
+    inline-size: 20px;
+    block-size: 23px;
+    min-inline-size: 20px;
+    min-block-size: 23px;
+    padding: 0;
+    color: var(--erp-muted);
+  }
+
+  .rgRow:has(> .gantt-task-name-cell[expandable]) {
+    background: var(--erp-subtle);
+  }
+
+  .rgCell:has(> :is(.erp-work-order, .erp-work-center, .erp-state-cell)) {
+    display: flex;
+    align-items: center;
+  }
 }
 
-.industry-gantt-shell--erp .erp-state {
+.erp-work-center {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#app:has(.erp-cockpit[data-theme='dark']) {
+  background: #202020;
+}
+
+.erp-cockpit[data-theme='dark'],
+.erp-cockpit[data-theme='dark'] revo-grid,
+.erp-cockpit[data-theme='dark'] .erp-cockpit-settings-popup {
+  --rv-ui-surface: var(--erp-surface);
+  --rv-ui-surface-elevated: #303030;
+  --rv-ui-surface-sunken: #222;
+  --rv-ui-surface-hover: #313131;
+  --rv-ui-border: var(--erp-border);
+  --rv-ui-border-strong: #515151;
+  --rv-ui-text: var(--erp-text);
+  --rv-ui-text-muted: var(--erp-muted);
+  --rv-ui-text-subtle: #a0a0a0;
+  --rv-ui-accent: var(--erp-accent);
+  --rv-ui-accent-hover: #f0f0f0;
+  --rv-ui-accent-fg: #191919;
+  --rv-ui-accent-text: #eee;
+  --rv-ui-selected-bg: #363636;
+  --rv-ui-selected-fg: var(--erp-text);
+  --rv-ui-selected-accent-fg: var(--erp-text);
+  --rv-ui-btn-outline-fg: var(--erp-text);
+  --rv-ui-btn-outline-bg: #2e2e2e;
+  --rv-ui-btn-outline-border: #444;
+  --rv-ui-btn-outline-bg-hover: #393939;
+  --rv-ui-btn-outline-border-hover: #626262;
+  --rv-ui-btn-ghost-hover-bg: rgb(255 255 255 / 8%);
+  --rv-ui-btn-ghost-active-bg: rgb(255 255 255 / 14%);
+  --rv-ui-danger: #f0b2b8;
+  --rv-ui-warning: #f0cf9a;
+  --rv-ui-btn-danger-fg: #f0b2b8;
+  --rv-ui-btn-danger-outline: #ab5757;
+  --rv-ui-btn-danger-outline-hover: rgb(231 94 94 / 16%);
+  --rv-ui-switch-track-off: #565656;
+  --rv-ui-switch-thumb: #fff;
+  --rv-ui-focus-ring: rgb(235 235 235 / 42%);
+}
+
+.erp-cockpit[data-theme='dark'] {
+  .erp-state--active,
+  .erp-state--on-plan,
+  .erp-state--gate {
+    --erp-state-color: #b6b6b6;
+  }
+
+  .erp-cockpit-key--active,
+  .erp-cockpit-key--gate {
+    background: #9e9e9e;
+  }
+}
+
+.erp-cockpit[data-theme='dark'] .erp-cockpit-gantt.gantt-plugin {
+  --gantt-header-bg: var(--erp-surface);
+  --gantt-header-band-bg: var(--erp-subtle);
+  --gantt-header-tick-bg: var(--erp-surface);
+  --gantt-non-working-bg: rgb(255 255 255 / 4%);
+  --gantt-border-color-soft: var(--erp-grid-line);
+  --gantt-border-color-strong: var(--erp-border);
+  --gantt-bar-mix-bg: var(--erp-surface);
+  --gantt-project-line: #a9a9a9;
+  --gantt-dependency-stroke: #969696;
+  --gantt-dependency-stroke-critical: #e0ad68;
+  --gantt-dependency-stroke-selected: #d6d6d6;
+  --gantt-baseline-bg: #6d6d6d;
+  --revo-grid-cell-disabled-bg: var(--erp-subtle);
+  --revo-grid-focused-bg: #303030;
+}
+
+.erp-work-order {
+  font:
+    12px/1.3 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}
+.erp-state {
+  --erp-state-color: #687284;
   display: inline-flex;
-  max-width: calc(100% - 6px);
-  min-height: 20px;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: color-mix(
+    in srgb,
+    var(--erp-state-color) 16%,
+    var(--erp-surface)
+  );
+  color: var(--erp-text);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.erp-state::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--erp-state-color);
+  content: '';
+}
+.erp-state--done {
+  --erp-state-color: #188452;
+}
+.erp-state--active {
+  --erp-state-color: #4b63e6;
+}
+.erp-state--ready,
+.erp-state--booked {
+  --erp-state-color: #137f8d;
+}
+.erp-state--risk,
+.erp-state--hold,
+.erp-state--conflict {
+  --erp-state-color: #e5484d;
+}
+.erp-state--gate {
+  --erp-state-color: #7956ef;
+}
+.erp-state--commit {
+  --erp-state-color: #dd871b;
+}
+.erp-bar--hold {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 7px,
+    rgb(255 255 255 / 18%) 7px 11px
+  );
+}
+.erp-cockpit-gantt.gantt-plugin .gantt-bar--task.erp-bar--planned {
+  border: 1px dashed var(--erp-muted);
+}
+.erp-state-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.erp-timeline-markers {
+  position: absolute;
+  inset-inline-start: calc(100% + 6px);
+  inset-block-start: 50%;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  transform: translateY(calc(-50% - 11px));
+  pointer-events: none;
+}
+.erp-timeline-markers .erp-issue-pill {
+  gap: 3px;
+}
+.erp-timeline-markers .erp-cockpit-alert-icon {
+  inline-size: 9px;
+  block-size: 9px;
+}
+.erp-timeline-markers [data-tooltip] {
+  pointer-events: auto;
+  cursor: help;
+
+  &:focus-visible {
+    outline: 2px solid var(--rv-ui-accent);
+    outline-offset: 2px;
+  }
+}
+.erp-issue-pill {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-sizing: border-box;
-  padding: 2px 8px;
-  border: 1px solid #c7d0d9;
-  border-radius: 999px;
-  color: #425166;
-  background: #f3f5f7;
-  font-size: 9px;
-  font-weight: 760;
-  line-height: 1;
+  min-inline-size: 15px;
+  block-size: 16px;
+  border-radius: 5px;
+  padding-inline: 4px;
   white-space: nowrap;
+  font:
+    600 10px/1 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.erp-issue-pill--blocking,
+.erp-issue-pill--slip {
+  background: var(--erp-issue-blocking-bg);
+  color: var(--erp-issue-blocking);
+}
+.erp-issue-pill--warning {
+  background: var(--erp-issue-warning-bg);
+  color: var(--erp-issue-warning);
 }
 
-.industry-gantt-shell--erp .erp-state--done {
-  border-color: #add6c9;
-  color: #236856;
-  background: #e8f5f0;
+.erp-cockpit-footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--erp-border);
+  min-height: 40px;
+  padding: 8px 18px;
+  flex-wrap: wrap;
+  color: var(--erp-muted);
+  font-size: 11px;
+}
+.erp-cockpit-legend {
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.erp-cockpit-summary {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+.erp-cockpit-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.erp-cockpit-key {
+  width: 16px;
+  height: 7px;
+  border-radius: 3px;
+  background: #8790a3;
+}
+.erp-cockpit-key--done {
+  background: #188452;
+}
+.erp-cockpit-key--active {
+  background: #4b63e6;
+}
+.erp-cockpit-key--ready {
+  background: #137f8d;
+}
+.erp-cockpit-key--hold {
+  background: #c3333a;
+}
+.erp-cockpit-key--baseline {
+  height: 4px;
+  background: #aeb3be;
+}
+.erp-cockpit-key--critical {
+  height: 2px;
+  background: #e48a13;
+}
+.erp-cockpit-key--planned {
+  border: 1px dashed #7b8292;
+  background: transparent;
+}
+.erp-cockpit-key--gate {
+  width: 7px;
+  border-radius: 1px;
+  background: #7956ef;
+  transform: rotate(45deg);
+}
+.erp-cockpit-key--slip {
+  width: 11px;
+  height: 2px;
+  background: #de7828;
+}
+.erp-cockpit-key--conflict {
+  width: 10px;
+  height: 8px;
+  background: var(--erp-issue-blocking-bg);
+  box-shadow: inset 3px 0 var(--erp-issue-blocking);
+}
+.erp-cockpit-announcement:empty {
+  display: none;
 }
 
-.industry-gantt-shell--erp .erp-state--in-progress {
-  border-color: #a9c9dc;
-  color: #1f607b;
-  background: #e9f3f8;
+.erp-cockpit-supplemental {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.erp-cockpit-table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+.erp-cockpit-table :is(td, th) {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--erp-border);
+}
+.erp-cockpit-table th {
+  position: sticky;
+  top: 0;
+  background: var(--erp-surface);
+}
+.erp-cockpit-board-host {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.erp-cockpit-board.kanban-plugin {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  --kanban-board-background: var(--erp-surface);
+  --kanban-surface: var(--erp-subtle);
+  --kanban-card-background: var(--erp-surface);
+  --kanban-border: var(--erp-border);
+  --kanban-text: var(--erp-text);
+}
+.erp-cockpit-board revogr-viewport-scroll .vertical-inner {
+  overscroll-behavior-y: contain;
+}
+.erp-cockpit-board-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  align-content: center;
+  gap: 2px 6px;
+  min-inline-size: 0;
+}
+.erp-cockpit-board-grip {
+  width: 10px;
+  height: 13px;
+  opacity: 0.4;
+  pointer-events: none;
+}
+.erp-cockpit[data-theme='dark'] .erp-cockpit-board-grip {
+  filter: invert(1);
+}
+.erp-cockpit-board-card .rv-btn {
+  justify-self: start;
+  max-inline-size: 100%;
+  min-block-size: 0;
+  padding: 0;
+  white-space: normal;
+  text-align: start;
+}
+.erp-cockpit-board-card small {
+  grid-column: 1 / -1;
+  color: var(--erp-muted);
+}
+.erp-cockpit-order-form label {
+  display: grid;
+  gap: 5px;
+}
+.erp-cockpit-order-form footer {
+  display: flex;
+  justify-content: end;
+  gap: 8px;
 }
 
-.industry-gantt-shell--erp .erp-state--blocked {
-  border-color: #e0b5b1;
-  color: #9b3f38;
-  background: #faecea;
-}
-
-.industry-gantt-shell--erp.industry-gantt-shell--dark {
-  border-color: #3f4d5c;
-  background: #141b23;
-}
-
-.industry-gantt-shell--erp.industry-gantt-shell--dark .industry-gantt-toolbar {
-  border-bottom-color: #3d4a58;
-  background: #222c37;
-  box-shadow: inset 0 1px rgba(255, 255, 255, 0.035);
-}
-
-.industry-gantt-shell--erp.industry-gantt-shell--dark
-  .industry-gantt-toolbar__label {
-  color: #d4dbe3;
-  background: #19232d;
-}
-
-.industry-gantt-shell--erp.industry-gantt-shell--dark
-  .industry-gantt-toolbar__legend {
-  border-color: #744b48;
-  color: #f2b0aa;
-  background: #392725;
-}
-
-@media (max-width: 900px) {
-  .industry-gantt-shell--erp .industry-gantt-header {
-    grid-template-columns: 1fr;
+@media (max-width: 920px) {
+  .erp-cockpit {
+    padding: 10px;
+  }
+  .erp-cockpit-search {
+    width: min(330px, 75vw);
+  }
+  .erp-cockpit-conflicts {
+    margin-inline-start: 0;
   }
 }
 
-.industry-gantt-shell--erp.industry-gantt-shell--dark {
-  .industry-gantt-grid {
-    --revo-grid-text: #e1e8ef;
-    --revo-grid-background: #141b23;
-    --revo-grid-header-bg: #1c2732;
-    --revo-grid-header-color: #e1e8ef;
-    --revo-grid-border: #3d4a58;
-    --revo-grid-cell-border: #33404d;
-    --revo-grid-cell-vertical-border: #33404d;
-    --revo-grid-row-hover: #22303e;
-    --revo-grid-row-headers-bg: #1c2732;
-    --revo-grid-row-headers-color: #b8c7d6;
+@media (max-width: 600px) {
+  .erp-cockpit {
+    padding: 0;
+    gap: 12px;
   }
-  .erp-work-order {
-    color: #b8cfe2;
+  .erp-cockpit-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    width: 100%;
+    gap: 6px;
   }
+  .erp-cockpit-search {
+    width: 100%;
+    min-width: 0;
+  }
+  .erp-cockpit-views {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .erp-cockpit-footer {
+    padding-inline: 12px;
+  }
+}
+
+.erp-cockpit-icon {
+  width: 14px;
+  height: 14px;
+}
+.erp-cockpit-icon-button {
+  width: 36px;
+  padding-inline: 8px;
+}
+.erp-cockpit[data-theme='dark'] .erp-cockpit-settings .erp-cockpit-icon,
+.erp-cockpit .rv-btn-solid > .erp-cockpit-icon,
+.erp-cockpit:not([data-theme='dark']) .rv-btn-primary .erp-cockpit-icon,
+.erp-cockpit[data-theme='dark']
+  .rv-btn:not(.rv-btn-primary)
+  > .erp-cockpit-icon {
+  filter: invert(1);
+}
+.erp-cockpit-count {
+  --rv-ui-badge-bg: color-mix(
+    in srgb,
+    var(--erp-issue-blocking) 13%,
+    var(--erp-issue-blocking-bg)
+  );
+  --rv-ui-badge-fg: var(--erp-issue-blocking);
 }

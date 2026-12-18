@@ -33,6 +33,20 @@ describe('industry showcase presentation contract', () => {
         readFileSync(resolve(useCasesRoot, industry, file), 'utf8'),
       );
 
+      if (industry === 'erp') {
+        const cockpit = readFileSync(
+          resolve(useCasesRoot, 'erp/erp-cockpit.ts'),
+          'utf8',
+        );
+        expect(entries.every((entry) => entry.includes('./erp-cockpit'))).toBe(
+          true,
+        );
+        expect(cockpit).toContain('@revolist/ui/styles.css');
+        expect(cockpit).toContain('./erp.presentation.scss');
+        expect(source).toContain('.erp-cockpit-toolbar');
+        return source;
+      }
+
       for (const entry of entries) {
         expect(entry).toContain('industry-use-case.scss');
         expect(entry).toContain(`${industry}.presentation.scss`);
