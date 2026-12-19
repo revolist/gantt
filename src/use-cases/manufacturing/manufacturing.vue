@@ -96,7 +96,7 @@ import {
   industryShellClass,
 } from '../shared/industry-use-case.shared';
 
-const plugins = industryPlugins(definition);
+const plugins = industryPlugins();
 const columns = [...definition.columns];
 const source = ref([...definition.tasks]);
 const dependencies = [...definition.dependencies];

@@ -177,41 +177,45 @@ export function createErpTimelineColumns(
           model.workCenter ?? '—',
         ),
     },
-    {
-      prop: 'statusLabel',
-      name: 'State',
-      size: 101,
-      readonly: true,
-      cellTemplate: (h, { model }) => {
-        const [state, label] = erpOperationState(model);
-        const markers = issues?.get(String(model.id)) ?? [];
-        const tone = markers.some(({ severity }) => severity === 'blocking')
-          ? 'blocking'
-          : 'warning';
-        return h('span', { class: 'erp-state-cell' }, [
-          h(
-            'span',
-            {
-              class: `${badgeClassName({ variant: 'neutral' })} erp-state erp-state--${state}`,
-              title: label,
-            },
-            label,
-          ),
-          markers.length
-            ? h(
-                'span',
-                {
-                  class: `erp-state-issue erp-issue-pill erp-issue-pill--${tone}`,
-                  title: markers.map(({ title }) => title).join(', '),
-                  'aria-label': `${markers.length} schedule findings`,
-                },
-                String(markers.length),
-              )
-            : null,
-        ]);
-      },
-    },
+    createErpStateColumn(issues),
   ];
+}
+
+export function createErpStateColumn(issues?: ErpTimelineIssues): ColumnRegular {
+  return {
+    prop: 'statusLabel',
+    name: 'State',
+    size: 101,
+    readonly: true,
+    cellTemplate: (h, { model }) => {
+      const [state, label] = erpOperationState(model);
+      const markers = issues?.get(String(model.id)) ?? [];
+      const tone = markers.some(({ severity }) => severity === 'blocking')
+        ? 'blocking'
+        : 'warning';
+      return h('span', { class: 'erp-state-cell' }, [
+        h(
+          'span',
+          {
+            class: `${badgeClassName({ variant: 'neutral' })} erp-state erp-state--${state}`,
+            title: label,
+          },
+          label,
+        ),
+        markers.length
+          ? h(
+              'span',
+              {
+                class: `erp-state-issue erp-issue-pill erp-issue-pill--${tone}`,
+                title: markers.map(({ title }) => title).join(', '),
+                'aria-label': `${markers.length} schedule findings`,
+              },
+              String(markers.length),
+            )
+          : null,
+      ]);
+    },
+  };
 }
 
 const barPalettes: Record<State, readonly [string, string, string?]> = {

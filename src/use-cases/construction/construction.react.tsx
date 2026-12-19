@@ -20,7 +20,7 @@ export default function ConstructionGanttDemo() {
   const [dark, setDark] = useState(() => currentTheme().isDark());
   const [showBaseline, setShowBaseline] = useState(false);
   const [showCriticalPath, setShowCriticalPath] = useState(true);
-  const plugins = useMemo(() => industryPlugins(definition), []);
+  const plugins = useMemo(() => industryPlugins(), []);
   const columns = useMemo(() => [...definition.columns], []);
   const source = useMemo(() => [...definition.tasks], []);
   const dependencies = useMemo(() => [...definition.dependencies], []);

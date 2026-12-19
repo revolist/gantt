@@ -20,6 +20,7 @@ import {
   type GanttConflictFinding,
   type TaskWorkflowStatus,
 } from '@revolist/gantt';
+import type { TreeDataPlugin } from '@revolist/revogrid-pro';
 import { observeCurrentTheme } from '../../theme';
 import {
   industryGridTheme,
@@ -41,6 +42,7 @@ import {
   type ErpConflictPanelItem,
 } from './erp-conflict-panel';
 import {
+  createErpStateColumn,
   createErpTimelineColumns,
   createErpTimelineConfig,
   erpTimelineBaseRowSize,
@@ -107,7 +109,7 @@ function configureErpGrid(
   grid.ganttAssignments = [...definition.assignments];
   grid.ganttBaselines = [...definition.baselines];
   grid.columns = createErpTimelineColumns(issues);
-  grid.plugins = industryPlugins(definition);
+  grid.plugins = industryPlugins();
   grid.source = definition.tasks.map(withErpSearchTags);
 }
 
@@ -289,8 +291,27 @@ export function mountErpCockpit(
     view = next;
     renderViewControl();
     updateToolbarVisibility();
-    if (updateResources) config();
+    if (updateResources) {
+      config();
+      if (next !== 'resources') void restoreTaskHierarchy();
+    }
     syncSearch();
+  }
+
+  async function restoreTaskHierarchy() {
+    // The Gantt projection has replaced the resource rows. Rebuild the tree
+    // from the task rows without resetting the user's expanded branches.
+    const plugins = await grid.getPlugins();
+    if (destroyed || view === 'resources') return;
+    // The trial Gantt and the showcase can load separate Pro module instances.
+    const tree = plugins.find(
+      (plugin): plugin is TreeDataPlugin =>
+        'getExpandedRowIds' in plugin &&
+        typeof plugin.getExpandedRowIds === 'function' &&
+        'updateTree' in plugin &&
+        typeof plugin.updateTree === 'function',
+    );
+    await tree?.updateTree('rgRow', false);
   }
 
   function inspect(id: string) {
@@ -424,7 +445,9 @@ export function mountErpCockpit(
         ),
       );
       if (gridReady) {
-        void grid.updateColumns(createErpTimelineColumns(timelineIssues));
+        // Only State depends on these findings. Updating Operation here would
+        // overwrite the cell properties Gantt added when it configured the tree.
+        void grid.updateColumns([createErpStateColumn(timelineIssues)]);
         config();
       }
     }
