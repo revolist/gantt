@@ -17,6 +17,7 @@ import warningIcon from '@fortawesome/fontawesome-free/svgs/solid/triangle-excla
 import {
   createSchedulerEngine,
   type GanttPlugin,
+  type GanttConflictFinding,
   type TaskWorkflowStatus,
 } from '@revolist/gantt';
 import { observeCurrentTheme } from '../../theme';
@@ -54,6 +55,7 @@ import {
   type ErpZoom,
 } from './erp-timeline';
 import { erpCockpitRows, erpDiagnosticInput } from './erp-diagnostics';
+import { toGanttFinding } from './erp-conflict-findings';
 import {
   button,
   element,
@@ -81,6 +83,7 @@ const scales = [
 function configureErpGrid(
   grid: HTMLRevoGridElement,
   issues: ErpTimelineIssues,
+  findings: readonly GanttConflictFinding[],
   dark: boolean,
 ) {
   grid.className = 'erp-cockpit-gantt skip-style cell-border';
@@ -95,6 +98,7 @@ function configureErpGrid(
     showCriticalPath: true,
     zoom: 'days',
     issues,
+    findings,
     dark,
   });
   grid.ganttDependencies = [...definition.dependencies];
@@ -208,6 +212,7 @@ export function mountErpCockpit(
   let dark = false;
   let issues: ErpConflict[] = [];
   let timelineIssues = new Map<string, ErpConflict[]>();
+  let findings: readonly GanttConflictFinding[] = [];
   const decoration = element('style');
   const instance = createControlId('erp-cockpit');
   host.dataset.erpInstance = instance;
@@ -223,6 +228,7 @@ export function mountErpCockpit(
       showCriticalPath,
       zoom,
       issues: timelineIssues,
+      findings,
       dark,
       resourcePlanning: view === 'resources',
     });
@@ -282,6 +288,7 @@ export function mountErpCockpit(
     const updateResources = (view === 'resources') !== (next === 'resources');
     view = next;
     renderViewControl();
+    updateToolbarVisibility();
     if (updateResources) config();
     syncSearch();
   }
@@ -383,17 +390,6 @@ export function mountErpCockpit(
     decoration.textContent = selector
       ? `${selector}{stroke:var(--erp-conflict-arrow);stroke-dasharray:none;stroke-width:1.75px}`
       : '';
-    const nextSignature = JSON.stringify(
-      issues.map(({ id, severity }) => [id, severity]).sort(),
-    );
-    if (signature !== nextSignature) {
-      signature = nextSignature;
-      timelineIssues = next;
-      if (gridReady) {
-        void grid.updateColumns(createErpTimelineColumns(timelineIssues));
-        config();
-      }
-    }
     const items: ErpConflictPanelItem[] = issues.map((conflict) => {
       const row = rows.find(({ id }) => String(id) === conflict.operationId);
       const parent = rows.find(({ id }) => id === row?.parentId);
@@ -406,6 +402,32 @@ export function mountErpCockpit(
         fixLabel: fix ? t('Reschedule safely') : undefined,
       };
     });
+    const nextSignature = JSON.stringify(items);
+    const changed = signature !== nextSignature;
+    if (changed) {
+      signature = nextSignature;
+      timelineIssues = next;
+      findings = items.map(({ conflict, canApplyFix }) =>
+        toGanttFinding(
+          conflict,
+          t,
+          canApplyFix
+            ? {
+                label: t('Reschedule safely'),
+                apply: () => {
+                  if (!applyFix(conflict))
+                    throw new Error('The schedule changed');
+                  refresh();
+                },
+              }
+            : undefined,
+        ),
+      );
+      if (gridReady) {
+        void grid.updateColumns(createErpTimelineColumns(timelineIssues));
+        config();
+      }
+    }
     conflictCount.textContent = String(issues.length);
     const orders = new Set(
       rows.flatMap(({ id, orderNumber }) =>
@@ -463,7 +485,18 @@ export function mountErpCockpit(
   });
   const conflictControl = button(
     t('Conflicts'),
-    () => drawer.open(refresh() ?? [], conflictControl),
+    () => {
+      if (view !== 'tasks') chooseView('tasks');
+      if (query || problemOnly) {
+        query = '';
+        ui.search.value = '';
+        problemOnly = false;
+        renderConflictFilter();
+        syncSearch();
+      }
+      refresh();
+      plugin?.openConflicts();
+    },
     'rv-btn-danger',
   );
   const conflictIcon = element('span', 'erp-cockpit-alert-icon');
@@ -573,14 +606,19 @@ export function mountErpCockpit(
     );
   }
   renderSettings();
+  const today = button(t('Today'), () => void showErpToday(grid));
+  function updateToolbarVisibility() {
+    const timelineView = view === 'tasks' || view === 'resources';
+    scaleGroup.hidden = !timelineView;
+    today.hidden = !timelineView;
+    settings.hidden = view !== 'tasks';
+  }
   ui.toolbar.append(
     scaleGroup,
-    button(t('Today'), () => {
-      if (view === 'table' || view === 'board') chooseView('tasks');
-      void showErpToday(grid);
-    }),
+    today,
     settings,
     conflictControl,
+    button(t('Conflict tools'), () => drawer.open(refresh() ?? [])),
   );
   const newOrderDialog = mountNewOrderDialog(
     host,
@@ -658,6 +696,7 @@ export function mountErpCockpit(
     void getErpGantt(grid).then((gantt) => {
       if (!destroyed && !plugin && gantt) {
         plugin = gantt;
+        signature = '';
         refresh();
       }
     });
@@ -666,7 +705,7 @@ export function mountErpCockpit(
   refresh();
   queueMicrotask(() => {
     if (destroyed) return;
-    configureErpGrid(grid, timelineIssues, dark);
+    configureErpGrid(grid, timelineIssues, findings, dark);
     gridReady = true;
     grid.theme = industryGridTheme(definition, dark);
     bindPlugin();

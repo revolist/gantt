@@ -1,9 +1,9 @@
 import type { ColumnRegular } from '@revolist/revogrid';
-import warningIcon from '@fortawesome/fontawesome-free/svgs/solid/triangle-exclamation.svg?url';
 import {
   createDefaultTaskTableColumn,
   GANTT_SEARCH_EVENT,
   GanttPlugin,
+  type GanttConflictFinding,
   type GanttGridRow,
   type GanttPluginConfig,
   type GanttSearchEventDetail,
@@ -260,6 +260,7 @@ export interface ErpTimelineOptions {
   readonly zoom: ErpZoom;
   readonly resourcePlanning?: boolean;
   readonly issues?: ErpTimelineIssues;
+  readonly findings?: readonly GanttConflictFinding[];
   readonly dark?: boolean;
 }
 
@@ -279,10 +280,12 @@ export function createErpTimelineConfig({
   zoom,
   resourcePlanning,
   issues,
+  findings = [],
   dark = false,
 }: ErpTimelineOptions): GanttPluginConfig {
   return {
     ...ERP_GANTT_CONFIG,
+    conflicts: { findings, includeSchedulerConflicts: false },
     zoomPreset: zoomIds[zoom],
     zoom: { levels: zoomLevels, defaultLevelId: zoomIds[zoom] },
     initialTimelineWidth: '54%',
@@ -320,58 +323,27 @@ export function createErpTimelineConfig({
           : undefined;
       },
       taskBarContentHook: ({ h, row, defaultContent }) => {
-        if (row.taskKind !== 'task') return defaultContent;
-        const findings = issues?.get(row.id) ?? [];
         const slip = showBaseline ? (row.finishVarianceDays ?? 0) : 0;
-        const remaining =
-          slip > 0
-            ? findings.filter(({ kind }) => kind !== 'baseline-slip')
-            : findings;
-        if (!remaining.length && slip <= 0) return defaultContent;
-        const tone = remaining.some(({ severity }) => severity === 'blocking')
-          ? 'blocking'
-          : 'warning';
+        if (row.taskKind !== 'task' || slip <= 0) return defaultContent;
+        const finding = issues
+          ?.get(row.id)
+          ?.find(({ kind }) => kind === 'baseline-slip');
         return [
           ...defaultContent,
           h('span', { class: 'erp-timeline-markers' }, [
-            remaining.length
-              ? h(
-                  'span',
-                  {
-                    class: `erp-issue-pill erp-issue-pill--${tone}`,
-                    'tooltip-type': 'erp-conflict',
-                    'data-tooltip': describeScheduleFindings(remaining),
-                    'aria-label': `${remaining.length} schedule findings for ${row.name}`,
-                    tabIndex: 0,
-                  },
-                  [
-                    h('span', {
-                      class: 'erp-cockpit-alert-icon',
-                      'aria-hidden': 'true',
-                      style: {
-                        maskImage: `url(${JSON.stringify(warningIcon)})`,
-                      },
-                    }),
-                    h('span', {}, String(remaining.length)),
-                  ],
-                )
-              : null,
-            slip > 0
-              ? h(
-                  'span',
-                  {
-                    class: 'erp-issue-pill erp-issue-pill--slip',
-                    'tooltip-type': 'erp-conflict',
-                    'data-tooltip':
-                      findings.find(({ kind }) => kind === 'baseline-slip')
-                        ?.detail ??
-                      `${row.name} finishes ${Math.round(slip * 10) / 10} days after baseline.`,
-                    'aria-label': 'Slip vs baseline',
-                    tabIndex: 0,
-                  },
-                  `+${Math.round(slip * 10) / 10}d`,
-                )
-              : null,
+            h(
+              'span',
+              {
+                class: 'erp-issue-pill erp-issue-pill--slip',
+                'tooltip-type': 'erp-conflict',
+                'data-tooltip':
+                  finding?.detail ??
+                  `${row.name} finishes ${Math.round(slip * 10) / 10} days after baseline.`,
+                'aria-label': 'Slip vs baseline',
+                tabIndex: 0,
+              },
+              `+${Math.round(slip * 10) / 10}d`,
+            ),
           ]),
         ];
       },

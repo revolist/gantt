@@ -6,7 +6,6 @@ import {
   type KanbanConfig,
 } from '@revolist/kanban';
 import '@revolist/kanban/styles.css';
-import gripIcon from '@fortawesome/fontawesome-free/svgs/solid/grip-vertical.svg?url';
 import { renderPreactInto } from '@revolist/ui/preact-mount';
 import {
   SegmentedSwitch,
@@ -141,13 +140,6 @@ export function mountErpBoard(
             },
             card.name,
           ),
-          h('img', {
-            class: 'erp-cockpit-board-grip',
-            src: gripIcon,
-            alt: '',
-            draggable: false,
-            'aria-hidden': 'true',
-          }),
           h('small', {}, card.description),
         ]),
     },
