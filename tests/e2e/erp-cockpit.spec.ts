@@ -7,6 +7,54 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
+test('centers Operation labels on initial load and after switching views', async ({
+  page,
+}) => {
+  const grid = page.locator('revo-grid.erp-cockpit-gantt');
+  async function expectAligned(name: string) {
+    const cell = grid.locator(`[title="${name}"]`);
+    await expect(cell).toBeVisible();
+    await expect
+      .poll(() =>
+        cell.evaluate((element) => {
+          const order = element
+            .closest('.rgRow')
+            ?.querySelector('.erp-work-order');
+          if (!order) return Infinity;
+          const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+          while (walker.nextNode()) {
+            if (
+              walker.currentNode.textContent?.trim() !==
+              element.getAttribute('title')
+            ) {
+              continue;
+            }
+            const range = document.createRange();
+            range.selectNodeContents(walker.currentNode);
+            const center = ({ top, height }: DOMRect) => top + height / 2;
+            return Math.abs(
+              center(range.getBoundingClientRect()) -
+                center(order.getBoundingClientRect()),
+            );
+          }
+          return Infinity;
+        }),
+      )
+      .toBeLessThan(2);
+  }
+
+  for (const afterSwitch of [false, true]) {
+    if (afterSwitch) {
+      await page.getByRole('button', { name: 'Resource planning' }).click();
+      await expect(grid.locator('.gantt-resource-load').first()).toBeVisible();
+      await page.getByRole('button', { name: 'Task view' }).click();
+    }
+    await expectAligned('August production release');
+    await expectAligned('Servo pump assembly · 24 units');
+    await expectAligned('Release bearing and seal kits');
+  }
+});
+
 test('inspects live conflicts and applies a schedule-safe repair', async ({
   page,
 }) => {
