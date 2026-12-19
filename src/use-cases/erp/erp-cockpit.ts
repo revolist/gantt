@@ -42,6 +42,7 @@ import {
   type ErpConflictPanelItem,
 } from './erp-conflict-panel';
 import {
+  createErpStateColumn,
   createErpTimelineColumns,
   createErpTimelineConfig,
   erpTimelineBaseRowSize,
@@ -444,7 +445,9 @@ export function mountErpCockpit(
         ),
       );
       if (gridReady) {
-        void grid.updateColumns(createErpTimelineColumns(timelineIssues));
+        // Only State depends on these findings. Updating Operation here would
+        // overwrite the cell properties Gantt added when it configured the tree.
+        void grid.updateColumns([createErpStateColumn(timelineIssues)]);
         config();
       }
     }
