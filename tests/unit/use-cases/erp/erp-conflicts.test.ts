@@ -1,3 +1,4 @@
+import { toGanttFinding } from '../../../../src/use-cases/erp/erp-conflict-findings';
 import { describe, expect, it } from 'vitest';
 import {
   detectErpConflicts,
@@ -209,6 +210,16 @@ describe('ERP live conflict rules', () => {
           orderNumber: 'WO-1',
         }),
       );
+      const conflict = issues.find(
+        (issue) => issue.kind === kind && issue.operationId === operationId,
+      )!;
+      expect(toGanttFinding(conflict, (text) => text)).toMatchObject({
+        id: conflict.id,
+        taskId: operationId,
+        severity,
+        title: conflict.title,
+        detail: conflict.detail,
+      });
       expect(detectErpConflicts(input)).toEqual(issues);
     },
   );

@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 test('inspects live conflicts and applies a schedule-safe repair', async ({
   page,
 }) => {
-  const trigger = page.getByRole('button', { name: /^Conflicts/ });
+  const trigger = page.getByRole('button', { name: 'Conflict tools' });
   await trigger.click();
   const drawer = page.getByRole('dialog');
   await drawer.getByRole('button', { name: /^Blocking/ }).click();
@@ -100,6 +100,29 @@ test('shows live alternate views and creates a searchable order', async ({
   );
 });
 
+test('shows only controls relevant to the selected view', async ({ page }) => {
+  const days = page.getByRole('button', { name: 'Days', exact: true });
+  const today = page.getByRole('button', { name: 'Today' });
+  const settings = page.getByRole('combobox', { name: 'Timeline settings' });
+  const conflicts = page.getByRole('button', { name: /^Conflicts/ });
+  await expect(days).toBeVisible();
+  await expect(today).toBeVisible();
+  await expect(settings).toBeVisible();
+  for (const name of ['Board', 'Table']) {
+    await page.getByRole('button', { name, exact: true }).click();
+    await expect(days).toBeHidden();
+    await expect(today).toBeHidden();
+    await expect(settings).toBeHidden();
+    await expect(conflicts).toBeVisible();
+  }
+  await page.getByRole('button', { name: 'Resource planning' }).click();
+  await expect(days).toBeVisible();
+  await expect(today).toBeVisible();
+  await expect(settings).toBeHidden();
+  await page.getByRole('button', { name: 'Task view' }).click();
+  await expect(settings).toBeVisible();
+});
+
 test('opens a Table operation with one Gantt cell selected', async ({
   page,
 }) => {
@@ -126,23 +149,77 @@ test('opens a Table operation with one Gantt cell selected', async ({
     .toBe(true);
 });
 
-test('shows canvas conflict details on hover and keyboard focus', async ({
+test('uses native conflict markers, tooltips, and task-specific findings', async ({
   page,
 }) => {
-  const badge = page.getByLabel(/schedule findings for Machine pump housings/);
-  const detail = await badge.getAttribute('data-tooltip');
-  expect(detail).toBeTruthy();
+  const badge = page.getByRole('button', {
+    name: 'Schedule conflicts for Machine pump housings (2)',
+  });
+  await expect(badge).toBeVisible();
   await badge.hover();
-  const tooltip = page
-    .getByRole('tooltip')
-    .filter({ hasText: detail!.split('\n')[0] });
-  await expect(tooltip).toBeVisible();
+  await expect(
+    page.getByRole('tooltip').filter({ hasText: 'People or skill gap' }),
+  ).toBeVisible();
   await expect(page.getByRole('tooltip')).toHaveCount(1);
   await page.mouse.move(8, 8);
-  await expect(tooltip).toBeHidden();
   await badge.focus();
-  await expect(tooltip).toBeVisible();
-  await expect(page.getByRole('tooltip')).toHaveCount(1);
+  await expect(
+    page.getByRole('tooltip').filter({ hasText: 'People or skill gap' }),
+  ).toBeVisible();
+  await badge.click();
+  const drawer = page.getByRole('dialog', { name: 'Schedule conflicts' });
+  await expect(drawer.getByText('People or skill gap')).toBeVisible();
+  await expect(drawer.getByText('Machine or tool down')).toBeVisible();
+  await expect(drawer.locator('article')).toHaveCount(2);
+});
+
+test('native conflict drawer starts populated and applies safe fixes', async ({
+  page,
+}) => {
+  const trigger = page.getByRole('button', { name: 'Conflicts 21' });
+  await trigger.click();
+  const drawer = page.getByRole('dialog', { name: 'Schedule conflicts' });
+  await expect(drawer.locator('article')).toHaveCount(21);
+  await expect(
+    drawer.getByText('Supplier hold', { exact: true }),
+  ).toBeVisible();
+  await drawer.getByRole('button', { name: 'Reschedule safely' }).click();
+  await expect(drawer.locator('article')).toHaveCount(20);
+  await drawer.getByRole('button', { name: 'Close conflicts' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Conflicts 20' }),
+  ).toBeVisible();
+});
+
+test('native conflict drawer remains usable in dark mode', async ({ page }) => {
+  await page.getByRole('button', { name: 'Toggle dark mode' }).click();
+  await page.getByRole('button', { name: 'Conflicts 21' }).click();
+  const drawer = page.getByRole('dialog', { name: 'Schedule conflicts' });
+  await expect(drawer.locator('article')).toHaveCount(21);
+  await expect(
+    drawer.getByText('Supplier hold', { exact: true }),
+  ).toBeVisible();
+  await drawer.getByRole('button', { name: 'Close conflicts' }).click();
+  await expect(drawer).toBeHidden();
+});
+
+test('opens native conflicts from the board and shows a task on the timeline', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: 'Board', exact: true }).click();
+  await page.getByRole('button', { name: 'Conflicts 21' }).click();
+  const drawer = page.getByRole('dialog', { name: 'Schedule conflicts' });
+  await expect(drawer.locator('article')).toHaveCount(21);
+  await drawer
+    .getByRole('button', { name: 'Show on timeline' })
+    .first()
+    .click();
+  await expect(drawer).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Task view' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.locator('revo-grid.erp-cockpit-gantt')).toBeVisible();
 });
 
 test('dragging a Board card updates Gantt and a rejected move stays put', async ({
@@ -160,15 +237,14 @@ test('dragging a Board card updates Gantt and a rejected move stays put', async 
         ?.getAttribute('data-kanban-column-prop'),
     );
   async function dragTo(taskId: string) {
-    const handle = card.locator('.erp-cockpit-board-grip');
     const target = board.locator(`[data-kanban-card-id="${taskId}"]`);
     const [start, end] = await Promise.all([
-      handle.boundingBox(),
+      card.boundingBox(),
       target.boundingBox(),
     ]);
     if (!start || !end) throw new Error('Kanban drag target is missing');
     await page.mouse.move(
-      start.x + start.width / 2,
+      start.x + start.width - 12,
       start.y + start.height / 2,
     );
     await page.mouse.down();
@@ -202,7 +278,7 @@ test('dragging a Board card updates Gantt and a rejected move stays put', async 
   const row = gantt.getByRole('row', {
     name: /^Factory acceptance test WO-8042 Test bay/,
   });
-  await expect(row.getByRole('gridcell', { name: /^Active/ })).toBeVisible();
+  await expect(row).toContainText('Active');
 });
 
 test('saving Gantt workflow status moves the same card between Board lanes', async ({
