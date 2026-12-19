@@ -63,6 +63,9 @@ export function createIndustryGanttConfig(
 ): GanttPluginConfig {
   return {
     ...definition.gantt,
+    initialTimelineWidth:
+      definition.grid?.timelinePanelWidth ??
+      definition.gantt.initialTimelineWidth,
     visuals: {
       ...definition.gantt.visuals,
       showBaseline,

@@ -115,7 +115,7 @@ import {
 })
 export class ResourcePlanningGanttComponent implements OnDestroy {
   readonly definition = definition;
-  readonly plugins = industryPlugins(definition);
+  readonly plugins = industryPlugins();
   readonly columns = [...definition.columns];
   readonly source = [...definition.tasks];
   readonly dependencies = [...definition.dependencies];

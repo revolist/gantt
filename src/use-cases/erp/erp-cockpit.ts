@@ -107,7 +107,7 @@ function configureErpGrid(
   grid.ganttAssignments = [...definition.assignments];
   grid.ganttBaselines = [...definition.baselines];
   grid.columns = createErpTimelineColumns(issues);
-  grid.plugins = industryPlugins(definition);
+  grid.plugins = industryPlugins();
   grid.source = definition.tasks.map(withErpSearchTags);
 }
 
