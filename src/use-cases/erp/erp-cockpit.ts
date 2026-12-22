@@ -20,7 +20,6 @@ import {
   type GanttConflictFinding,
   type TaskWorkflowStatus,
 } from '@revolist/gantt';
-import type { TreeDataPlugin } from '@revolist/revogrid-pro';
 import { observeCurrentTheme } from '../../theme';
 import {
   industryGridTheme,
@@ -291,27 +290,8 @@ export function mountErpCockpit(
     view = next;
     renderViewControl();
     updateToolbarVisibility();
-    if (updateResources) {
-      config();
-      if (next !== 'resources') void restoreTaskHierarchy();
-    }
+    if (updateResources) config();
     syncSearch();
-  }
-
-  async function restoreTaskHierarchy() {
-    // The Gantt projection has replaced the resource rows. Rebuild the tree
-    // from the task rows without resetting the user's expanded branches.
-    const plugins = await grid.getPlugins();
-    if (destroyed || view === 'resources') return;
-    // The trial Gantt and the showcase can load separate Pro module instances.
-    const tree = plugins.find(
-      (plugin): plugin is TreeDataPlugin =>
-        'getExpandedRowIds' in plugin &&
-        typeof plugin.getExpandedRowIds === 'function' &&
-        'updateTree' in plugin &&
-        typeof plugin.updateTree === 'function',
-    );
-    await tree?.updateTree('rgRow', false);
   }
 
   function inspect(id: string) {
