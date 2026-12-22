@@ -32,7 +32,6 @@ import {
   baselines,
   calendars,
   capacityColumns,
-  capacityGridHeight,
   capacityGridColumnSize,
   capacityLegend,
   capacityPlugins,
@@ -116,9 +115,6 @@ export class ResourcePlanningGanttComponent {
     capacityColumns(this.period(), this.scale()),
   );
   readonly team = computed(() => [this.period().team]);
-  readonly height = computed(() =>
-    capacityGridHeight(this.period().rows.length, this.scale()),
-  );
   readonly gantt = computed(() =>
     scheduleConfig(this.baseline(), this.critical(), this.leveled()),
   );

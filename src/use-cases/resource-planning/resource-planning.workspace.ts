@@ -223,10 +223,6 @@ export function capacityColumns(
   return [resourceColumn(), ...groups];
 }
 
-export function capacityGridHeight(count: number, scale: CapacityScale) {
-  return (count + 1) * 44 + (scale === 'day' ? 64 : 32) + 16;
-}
-
 export function capacityGridColumnSize(scale: CapacityScale) {
   return scale === 'day' ? 53 : 85;
 }

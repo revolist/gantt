@@ -27,7 +27,6 @@ import {
   baselines,
   calendars,
   capacityColumns,
-  capacityGridHeight,
   capacityGridColumnSize,
   capacityLegend,
   capacityPlugins,
@@ -171,7 +170,7 @@ export function load(parentSelector: string): (() => void) | undefined {
   resourcePanel.setAttribute('role', 'region');
   resourcePanel.setAttribute('aria-label', labels.heatmap);
   resourcePanel.append(heatmap, footer);
-  workspace.append(toolbar, resourcePanel, taskPanel, status);
+  workspace.append(toolbar, taskPanel, status, resourcePanel);
   shell.append(header, workspace);
   parent.append(shell);
   grid.source = tasks.map((task) => ({ ...task }));
@@ -244,7 +243,6 @@ export function load(parentSelector: string): (() => void) | undefined {
         ),
       ],
     });
-    heatmap.style.height = `${capacityGridHeight(period.rows.length, scale)}px`;
     heatmap.colSize = capacityGridColumnSize(scale);
     heatmap.columns = capacityColumns(period, scale);
     heatmap.source = period.rows;

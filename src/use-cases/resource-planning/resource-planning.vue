@@ -80,31 +80,6 @@
           </button>
         </div>
       </div>
-      <div
-        v-if="view === 'resources'"
-        class="pace-resource-panel"
-        role="region"
-        :aria-label="labels.heatmap"
-      >
-        <RevoGrid
-          class="pace-capacity cell-border"
-          :theme="theme"
-          :columns="columns"
-          :plugins="capacityPlugins"
-          :source="period.rows"
-          :pinned-bottom-source="team"
-          :style="{ height: height + 'px' }"
-          :row-size="44"
-          :col-size="capacityGridColumnSize(scale)"
-          :hide-attribution="true"
-          :readonly="true"
-          stretch="all"
-        />
-        <footer class="pace-footer">
-          <Legend :label="labels.legend" :items="capacityLegend" />
-          <span>{{ labels.hint }}</span>
-        </footer>
-      </div>
       <div v-show="view === 'tasks'" class="pace-task-panel">
         <RevoGrid
           ref="grid"
@@ -126,6 +101,30 @@
       </div>
       <div class="pace-status" role="status">
         {{ leveled ? levelingResult(data.moved, data.conflicts) : '' }}
+      </div>
+      <div
+        v-if="view === 'resources'"
+        class="pace-resource-panel"
+        role="region"
+        :aria-label="labels.heatmap"
+      >
+        <RevoGrid
+          class="pace-capacity cell-border"
+          :theme="theme"
+          :columns="columns"
+          :plugins="capacityPlugins"
+          :source="period.rows"
+          :pinned-bottom-source="team"
+          :row-size="44"
+          :col-size="capacityGridColumnSize(scale)"
+          :hide-attribution="true"
+          :readonly="true"
+          stretch="all"
+        />
+        <footer class="pace-footer">
+          <Legend :label="labels.legend" :items="capacityLegend" />
+          <span>{{ labels.hint }}</span>
+        </footer>
       </div>
     </div>
   </section>
@@ -159,7 +158,6 @@ import {
   baselines,
   calendars,
   capacityColumns,
-  capacityGridHeight,
   capacityGridColumnSize,
   capacityLegend,
   capacityPlugins,
@@ -199,9 +197,6 @@ const period = computed(() =>
   capacityPeriod(data.value, date.value, scale.value, role.value),
 );
 const columns = computed(() => capacityColumns(period.value, scale.value));
-const height = computed(() =>
-  capacityGridHeight(period.value.rows.length, scale.value),
-);
 const team = computed(() => [period.value.team]);
 const gantt = computed(() =>
   scheduleConfig(baseline.value, critical.value, leveled.value),

@@ -1,5 +1,53 @@
 import { expect, test } from '@playwright/test';
 
+test('keeps the capacity grid and legend fitted to the workspace', async ({
+  page,
+}) => {
+  await page.goto('/?use-case=industry-resource-planning');
+  const heatmap = page.getByLabel('Resource capacity heatmap');
+  const legend = heatmap.getByText('Partly booked', { exact: true });
+  await expect(heatmap.getByText('Team total', { exact: true })).toBeVisible();
+  await expect(legend).toBeInViewport();
+
+  const expectGridAndLegendToFillWorkspace = () =>
+    expect
+      .poll(() =>
+        heatmap.evaluate((panel) => {
+          const workspace = panel.parentElement!;
+          const grid = panel.querySelector('revo-grid')!;
+          const footer = panel.querySelector('footer')!;
+          const workspaceBottom =
+            workspace.getBoundingClientRect().top +
+            workspace.clientTop +
+            workspace.clientHeight;
+          const footerBounds = footer.getBoundingClientRect();
+          return Math.max(
+            Math.abs(footerBounds.top - grid.getBoundingClientRect().bottom),
+            Math.abs(workspaceBottom - footerBounds.bottom),
+          );
+        }),
+      )
+      .toBeLessThan(1);
+
+  await expectGridAndLegendToFillWorkspace();
+
+  await page.setViewportSize({ width: 390, height: 640 });
+  await expectGridAndLegendToFillWorkspace();
+  await expect(legend).toBeInViewport();
+
+  await page.getByRole('combobox', { name: 'Filter by role' }).click();
+  await page
+    .getByRole('option', { name: 'Shared validation facility' })
+    .click();
+  await expect(heatmap.getByText('Test Lab A', { exact: true })).toBeVisible();
+  await expectGridAndLegendToFillWorkspace();
+
+  await page.getByRole('button', { name: 'Auto-level' }).click();
+  await expect(page.getByRole('status')).toContainText(/[1-9]\d* tasks moved/);
+  await expectGridAndLegendToFillWorkspace();
+  await expect(legend).toBeInViewport();
+});
+
 test('explores and levels the resource schedule', async ({ page }) => {
   await page.goto('/?use-case=industry-resource-planning');
   const heatmap = page.getByLabel('Resource capacity heatmap');

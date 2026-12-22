@@ -82,32 +82,6 @@
       </div>
       }
     </div>
-    @if (view() === 'resources') {
-    <div
-      class="pace-resource-panel"
-      role="region"
-      [attr.aria-label]="labels.heatmap"
-    >
-      <revo-grid
-        class="pace-capacity cell-border"
-        [theme]="theme()"
-        [columns]="columns()"
-        [plugins]="capacityPlugins"
-        [source]="period().rows"
-        [pinnedBottomSource]="team()"
-        [style.height.px]="height()"
-        [rowSize]="44"
-        [colSize]="capacityGridColumnSize(scale())"
-        [readonly]="true"
-        [hideAttribution]="true"
-        stretch="all"
-      />
-      <footer class="pace-footer">
-        <rv-legend [label]="labels.legend" [items]="capacityLegend" />
-        <span>{{ labels.hint }}</span>
-      </footer>
-    </div>
-    }
     <div [hidden]="view() !== 'tasks'" class="pace-task-panel">
       <revo-grid
         #taskGrid
@@ -128,5 +102,30 @@
       />
     </div>
     <div class="pace-status" role="status">{{ status() }}</div>
+    @if (view() === 'resources') {
+    <div
+      class="pace-resource-panel"
+      role="region"
+      [attr.aria-label]="labels.heatmap"
+    >
+      <revo-grid
+        class="pace-capacity cell-border"
+        [theme]="theme()"
+        [columns]="columns()"
+        [plugins]="capacityPlugins"
+        [source]="period().rows"
+        [pinnedBottomSource]="team()"
+        [rowSize]="44"
+        [colSize]="capacityGridColumnSize(scale())"
+        [readonly]="true"
+        [hideAttribution]="true"
+        stretch="all"
+      />
+      <footer class="pace-footer">
+        <rv-legend [label]="labels.legend" [items]="capacityLegend" />
+        <span>{{ labels.hint }}</span>
+      </footer>
+    </div>
+    }
   </div>
 </section>

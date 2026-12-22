@@ -26,7 +26,6 @@ import {
   baselines,
   calendars,
   capacityColumns,
-  capacityGridHeight,
   capacityGridColumnSize,
   capacityLegend,
   capacityPlugins,
@@ -188,32 +187,6 @@ export default function ResourcePlanningGanttDemo() {
             </div>
           )}
         </div>
-        {view === 'resources' && (
-          <div
-            className="pace-resource-panel"
-            role="region"
-            aria-label={labels.heatmap}
-          >
-            <RevoGrid
-              className="pace-capacity cell-border"
-              theme={theme}
-              columns={columns}
-              plugins={capacityPlugins}
-              source={period.rows}
-              pinnedBottomSource={team}
-              style={{ height: capacityGridHeight(period.rows.length, scale) }}
-              rowSize={44}
-              colSize={capacityGridColumnSize(scale)}
-              hideAttribution
-              readonly
-              stretch="all"
-            />
-            <footer className="pace-footer">
-              <Legend label={labels.legend} items={capacityLegend} />
-              <span>{labels.hint}</span>
-            </footer>
-          </div>
-        )}
         <div hidden={view !== 'tasks'} className="pace-task-panel">
           <TaskGrid
             ref={grid}
@@ -236,6 +209,31 @@ export default function ResourcePlanningGanttDemo() {
         <div className="pace-status" role="status">
           {leveled ? levelingResult(data.moved, data.conflicts) : ''}
         </div>
+        {view === 'resources' && (
+          <div
+            className="pace-resource-panel"
+            role="region"
+            aria-label={labels.heatmap}
+          >
+            <RevoGrid
+              className="pace-capacity cell-border"
+              theme={theme}
+              columns={columns}
+              plugins={capacityPlugins}
+              source={period.rows}
+              pinnedBottomSource={team}
+              rowSize={44}
+              colSize={capacityGridColumnSize(scale)}
+              hideAttribution
+              readonly
+              stretch="all"
+            />
+            <footer className="pace-footer">
+              <Legend label={labels.legend} items={capacityLegend} />
+              <span>{labels.hint}</span>
+            </footer>
+          </div>
+        )}
       </div>
     </section>
   );
