@@ -348,6 +348,11 @@ revo-grid.helio-schedule.gantt-plugin {
     display: none;
   }
 
+  .gantt-task-name-cell > .rv-tree-cell {
+    height: 100%;
+    align-items: center;
+  }
+
   .helio-task-name {
     display: flex;
     align-items: center;

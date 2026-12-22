@@ -288,3 +288,38 @@ test('the native conflict badge follows the deadline and Amelia’s booking', as
   await updateAllocation(0.5);
   await expect(badge).toHaveText('Amelia 150%');
 });
+
+test('centers task names and owners in each task row', async ({ page }) => {
+  await page.goto('./?use-case=industry-professional-services');
+  const grid = page.locator('revo-grid').first();
+  const rows = grid.locator('.rgRow:has(.helio-task-name)');
+  await expect(rows.first()).toBeVisible();
+  for (const baseline of [true, false]) {
+    if (!baseline) await page.getByRole('button', { name: 'Baseline' }).click();
+    await expect
+      .poll(async () =>
+        rows.evaluateAll((elements) =>
+          Math.max(
+            ...elements.map((row) => {
+              const name = row
+                .querySelector('.helio-task-name__label')
+                ?.getBoundingClientRect();
+              const owner = row
+                .querySelector('.helio-owner')
+                ?.getBoundingClientRect();
+              const cell = row
+                .querySelector('.gantt-task-name-cell')
+                ?.getBoundingClientRect();
+              if (!name || !owner || !cell) return Infinity;
+              const center = (rect: DOMRect) => rect.top + rect.height / 2;
+              return Math.max(
+                Math.abs(center(name) - center(owner)),
+                Math.abs(center(name) - center(cell)),
+              );
+            }),
+          ),
+        ),
+      )
+      .toBeLessThan(2);
+  }
+});
