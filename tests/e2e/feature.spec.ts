@@ -32,7 +32,7 @@ const industryUseCases = [
     project: 'resource-portfolio-q4-2026',
     tasks: 22,
     dependencies: 23,
-    bar: '.gantt-resource-load',
+    bar: '.gantt-bar',
   },
   {
     id: 'industry-internal-tools',
@@ -186,8 +186,10 @@ for (const useCase of industryUseCases) {
     page.on('pageerror', (error) => errors.push(error.message));
 
     await page.goto(`/?use-case=${useCase.id}`);
-    const shell = page.locator('.industry-gantt-shell');
-    const grid = page.locator('revo-grid').first();
+    const isCapacity = useCase.id === 'industry-resource-planning';
+    if (isCapacity) await page.getByRole('tab', { name: 'Tasks' }).click();
+    const shell = page.locator(isCapacity ? '.pace' : '.industry-gantt-shell');
+    const grid = shell.locator('revo-grid:visible').first();
     const visibleBar = page.locator(useCase.bar).first();
     await expect(shell).toBeVisible({ timeout: 20_000 });
     await expect(grid).toBeVisible({ timeout: 20_000 });
@@ -231,9 +233,11 @@ for (const useCase of industryUseCases) {
 
     const bounds = await page.evaluate(() => {
       const shellElement = document.querySelector<HTMLElement>(
-        '.industry-gantt-shell',
+        '.industry-gantt-shell, .pace',
       );
-      const gridElement = document.querySelector<HTMLElement>('revo-grid');
+      const gridElement = shellElement?.querySelector<HTMLElement>(
+        'revo-grid:not([hidden] revo-grid)',
+      );
       if (!shellElement || !gridElement) return null;
       const shellRect = shellElement.getBoundingClientRect();
       const gridRect = gridElement.getBoundingClientRect();

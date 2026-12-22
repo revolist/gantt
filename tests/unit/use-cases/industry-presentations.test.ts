@@ -6,7 +6,6 @@ const industries = [
   'erp',
   'construction',
   'manufacturing',
-  'resource-planning',
   'internal-tools',
 ] as const;
 
@@ -67,16 +66,5 @@ describe('industry showcase presentation contract', () => {
     );
     expect(source).toContain('.industry-gantt-grid .tree-toggle {');
     expect(source).toContain('display: none');
-  });
-  it('retains the resource capacity and overallocation markers', () => {
-    const source = readFileSync(
-      resolve(
-        useCasesRoot,
-        'resource-planning/resource-planning.presentation.scss',
-      ),
-      'utf8',
-    );
-    expect(source).toContain('.gantt-resource-capacity-line {');
-    expect(source).toContain('.gantt-resource-load--overallocated {');
   });
 });

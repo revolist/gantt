@@ -507,6 +507,7 @@ export const RESOURCE_PLANNING_RESOURCES: ResourceEntity[] = [
   {
     id: 'portfolio-lead',
     name: 'Elena Costa',
+    avatarUrl: new URL('../erp/avatars/joana-reis.webp', import.meta.url).href,
     role: 'Portfolio delivery lead',
     calendarId: FULL_TIME_CALENDAR_ID,
     allocationCapacity: 1,
@@ -515,6 +516,7 @@ export const RESOURCE_PLANNING_RESOURCES: ResourceEntity[] = [
   {
     id: 'product-lead',
     name: 'Maria Lopes',
+    avatarUrl: new URL('../erp/avatars/ines-costa.webp', import.meta.url).href,
     role: 'Product lead',
     calendarId: FULL_TIME_CALENDAR_ID,
     allocationCapacity: 1,
@@ -523,6 +525,10 @@ export const RESOURCE_PLANNING_RESOURCES: ResourceEntity[] = [
   {
     id: 'solution-architect',
     name: 'Amina Rahman',
+    avatarUrl: new URL(
+      '../professional-services/portraits/amelia.webp',
+      import.meta.url,
+    ).href,
     role: 'Solution architect',
     calendarId: FULL_TIME_CALENDAR_ID,
     allocationCapacity: 1,
@@ -533,12 +539,16 @@ export const RESOURCE_PLANNING_RESOURCES: ResourceEntity[] = [
     name: 'Atlas integration squad',
     role: 'Product engineering team',
     calendarId: FULL_TIME_CALENDAR_ID,
-    allocationCapacity: 2,
+    allocationCapacity: 200,
     hourlyCost: 290,
   },
   {
     id: 'qa-lead',
     name: 'Julian Park',
+    avatarUrl: new URL(
+      '../professional-services/portraits/noah.webp',
+      import.meta.url,
+    ).href,
     role: 'Quality assurance lead',
     calendarId: FULL_TIME_CALENDAR_ID,
     allocationCapacity: 1,
@@ -547,6 +557,10 @@ export const RESOURCE_PLANNING_RESOURCES: ResourceEntity[] = [
   {
     id: 'client-lead',
     name: 'Priya Nair',
+    avatarUrl: new URL(
+      '../professional-services/portraits/nina.webp',
+      import.meta.url,
+    ).href,
     role: 'Client delivery lead',
     calendarId: FULL_TIME_CALENDAR_ID,
     allocationCapacity: 1,
@@ -555,6 +569,7 @@ export const RESOURCE_PLANNING_RESOURCES: ResourceEntity[] = [
   {
     id: 'data-engineer',
     name: 'Daniel Kim',
+    avatarUrl: new URL('../erp/avatars/cnc-cell.webp', import.meta.url).href,
     role: 'Data engineer',
     calendarId: FULL_TIME_CALENDAR_ID,
     allocationCapacity: 1,
@@ -563,6 +578,10 @@ export const RESOURCE_PLANNING_RESOURCES: ResourceEntity[] = [
   {
     id: 'service-lead',
     name: 'Sofia Duarte',
+    avatarUrl: new URL(
+      '../professional-services/portraits/sophia.webp',
+      import.meta.url,
+    ).href,
     role: 'Service lead',
     calendarId: FLEX_CALENDAR_ID,
     allocationCapacity: 0.75,
@@ -571,6 +590,10 @@ export const RESOURCE_PLANNING_RESOURCES: ResourceEntity[] = [
   {
     id: 'operations-lead',
     name: 'Marcus Reed',
+    avatarUrl: new URL(
+      '../professional-services/portraits/lucas.webp',
+      import.meta.url,
+    ).href,
     role: 'Operations lead',
     calendarId: FULL_TIME_CALENDAR_ID,
     allocationCapacity: 1,
@@ -579,6 +602,10 @@ export const RESOURCE_PLANNING_RESOURCES: ResourceEntity[] = [
   {
     id: 'lab-coordinator',
     name: 'Noor Hassan',
+    avatarUrl: new URL(
+      '../professional-services/portraits/maya.webp',
+      import.meta.url,
+    ).href,
     role: 'Lab coordinator',
     calendarId: TEST_LAB_CALENDAR_ID,
     allocationCapacity: 1,
@@ -597,7 +624,7 @@ export const RESOURCE_PLANNING_RESOURCES: ResourceEntity[] = [
 const primaryAssignments = [
   ['launch-brief', 'product-lead', 1, 'Product owner'],
   ['product-solution-blueprint', 'solution-architect', 1, 'Lead architect'],
-  ['integration-build', 'integration-squad', 2, 'Delivery squad'],
+  ['integration-build', 'integration-squad', 200, 'Delivery squad'],
   ['product-lab-validation', 'qa-lead', 0.5, 'Validation lead'],
   ['release-readiness', 'portfolio-lead', 0.6, 'Release manager'],
   ['product-go-live', 'portfolio-lead', 0.4, 'Release gate owner'],

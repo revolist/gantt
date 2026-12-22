@@ -1,160 +1,157 @@
 import '@revolist/ui/styles.css';
 import { UiControlDirective } from '@revolist/ui/angular-control';
-import { Component, NO_ERRORS_SCHEMA, ViewEncapsulation } from '@angular/core';
-import type { OnDestroy } from '@angular/core';
-import { RevoGrid } from '@revolist/angular-datagrid';
-import type { GanttPluginConfig } from '@revolist/gantt';
-import { currentTheme, observeCurrentTheme } from '../../theme';
-import { RESOURCE_PLANNING_INDUSTRY_DEFINITION as definition } from './resource-planning.data';
-import { createIndustryGanttConfig } from '../shared/industry-use-case.types';
+import { ButtonGroup } from '@revolist/ui/angular/button-group';
+import { Dropdown } from '@revolist/ui/angular/dropdown';
+import { Legend } from '@revolist/ui/angular/legend';
+import { SegmentedSwitch } from '@revolist/ui/angular/segmented-switch';
 import {
-  industryGridClass,
-  industryGridTheme,
-  industryPlugins,
-  industryShellClass,
-} from '../shared/industry-use-case.shared';
+  Component,
+  DestroyRef,
+  ElementRef,
+  NO_ERRORS_SCHEMA,
+  ViewEncapsulation,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { RevoGrid } from '@revolist/angular-datagrid';
+import { currentTheme, observeCurrentTheme } from '../../theme';
+import {
+  capacityPeriod,
+  createInitialProject,
+  initialDate,
+  projectCapacity,
+  shiftPeriod,
+  type CapacityScale,
+  type PlanningView,
+} from './resource-planning.capacity';
+import {
+  allRoles,
+  assignments,
+  baselines,
+  calendars,
+  capacityColumns,
+  capacityGridHeight,
+  capacityGridColumnSize,
+  capacityLegend,
+  capacityPlugins,
+  dependencies,
+  labels,
+  levelingResult,
+  readProject,
+  roleOptions,
+  rolePickerConfig,
+  selectedRole,
+  resources,
+  scaleOptions,
+  scheduleConfig,
+  taskColumns,
+  taskPlugins,
+  tasks,
+  viewOptions,
+} from './resource-planning.workspace';
 
 @Component({
   selector: 'resource-planning-gantt-grid',
   standalone: true,
-  imports: [UiControlDirective, RevoGrid],
+  imports: [
+    UiControlDirective,
+    ButtonGroup,
+    Dropdown,
+    Legend,
+    SegmentedSwitch,
+    RevoGrid,
+  ],
   schemas: [NO_ERRORS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
-  styleUrls: [
-    '../shared/industry-use-case.scss',
-    './resource-planning.presentation.scss',
-  ],
-  host: { class: 'industry-gantt-angular-host' },
-  template: `
-    <section
-      [class]="shellClass"
-      [attr.aria-label]="definition.productLabel + ' ' + definition.title"
-    >
-      <header class="industry-gantt-header">
-        <div class="industry-gantt-identity">
-          <span class="industry-gantt-mark">{{ definition.mark }}</span>
-          <div>
-            <div class="industry-gantt-product">
-              {{ definition.productLabel }}
-            </div>
-            <h1 class="industry-gantt-title">{{ definition.title }}</h1>
-            <p class="industry-gantt-subtitle">{{ definition.subtitle }}</p>
-          </div>
-        </div>
-        <div class="industry-gantt-metrics">
-          @for (metric of definition.metrics; track metric.label) {
-            <div
-              [class]="
-                'industry-gantt-metric industry-gantt-metric--' +
-                (metric.tone ?? 'default')
-              "
-            >
-              <strong class="industry-gantt-metric__value">{{
-                metric.value
-              }}</strong>
-              <span class="industry-gantt-metric__label">{{
-                metric.label
-              }}</span>
-            </div>
-          }
-        </div>
-        <div class="industry-gantt-sync">
-          <span class="industry-gantt-sync__dot"></span
-          >{{ definition.updatedLabel }}
-        </div>
-      </header>
-      <div class="industry-gantt-toolbar">
-        <span class="industry-gantt-toolbar__label">{{
-          definition.scheduleLabel
-        }}</span>
-        <span class="industry-gantt-toolbar__legend">{{
-          definition.riskLegendLabel
-        }}</span>
-        <button
-          rvControl
-          type="button"
-          class="rv-choice-chip industry-gantt-toggle"
-          [attr.aria-pressed]="showBaseline"
-          (click)="toggleBaseline()"
-        >
-          Baseline
-        </button>
-        <button
-          rvControl
-          type="button"
-          class="rv-choice-chip industry-gantt-toggle"
-          [attr.aria-pressed]="showCriticalPath"
-          (click)="toggleCriticalPath()"
-        >
-          Critical path
-        </button>
-      </div>
-      <revo-grid
-        [class]="gridClass"
-        [theme]="theme"
-        [hideAttribution]="true"
-        [readonly]="false"
-        [range]="true"
-        [resize]="true"
-        [rowSize]="definition.grid?.rowSize ?? 34"
-        [rowHeaders]="definition.grid?.rowHeaders ?? false"
-        [autoSizeColumn]="false"
-        [plugins]="plugins"
-        [columns]="columns"
-        [source]="source"
-        [gantt]="gantt"
-        [ganttDependencies]="dependencies"
-        [ganttCalendars]="calendars"
-        [ganttResources]="resources"
-        [ganttAssignments]="assignments"
-        [ganttBaselines]="baselines"
-      >
-      </revo-grid>
-    </section>
-  `,
+  styleUrl: './resource-planning.presentation.scss',
+  host: { style: 'display: block; width: 100%; height: 100%; min-width: 0;' },
+  templateUrl: './resource-planning.angular.html',
 })
-export class ResourcePlanningGanttComponent implements OnDestroy {
-  readonly definition = definition;
-  readonly plugins = industryPlugins();
-  readonly columns = [...definition.columns];
-  readonly source = [...definition.tasks];
-  readonly dependencies = [...definition.dependencies];
-  readonly calendars = [...definition.calendars];
-  readonly resources = [...definition.resources];
-  readonly assignments = [...definition.assignments];
-  readonly baselines = [...definition.baselines];
-  readonly gridClass = industryGridClass(definition);
-  showBaseline = false;
-  showCriticalPath = true;
-  gantt: GanttPluginConfig = createIndustryGanttConfig(definition, false, true);
-  private dark = currentTheme().isDark();
-  theme = industryGridTheme(definition, this.dark);
-  shellClass = industryShellClass(this.dark, definition.id);
-  private readonly disconnectTheme = observeCurrentTheme((value) => {
-    this.dark = value;
-    this.theme = industryGridTheme(definition, value);
-    this.shellClass = industryShellClass(value, definition.id);
-  });
+export class ResourcePlanningGanttComponent {
+  readonly labels = labels;
+  readonly allRoles = allRoles;
+  readonly rolePickerConfig = rolePickerConfig;
+  readonly changeRole = (value: unknown) => this.role.set(selectedRole(value));
+  readonly viewOptions = viewOptions;
+  readonly scaleOptions = scaleOptions;
+  readonly capacityLegend = capacityLegend;
+  readonly capacityPlugins = capacityPlugins;
+  readonly capacityGridColumnSize = capacityGridColumnSize;
+  readonly taskColumns = taskColumns;
+  readonly taskPlugins = taskPlugins;
+  readonly source = tasks.map((task) => ({ ...task }));
+  readonly dependencies = dependencies;
+  readonly calendars = calendars;
+  readonly resources = resources;
+  readonly assignments = assignments;
+  readonly baselines = baselines;
 
-  toggleBaseline() {
-    this.showBaseline = !this.showBaseline;
-    this.refreshGantt();
-  }
+  readonly view = signal<PlanningView>('resources');
+  readonly scale = signal<CapacityScale>('day');
+  readonly date = signal(initialDate);
+  readonly role = signal('');
+  readonly leveled = signal(false);
+  readonly baseline = signal(false);
+  readonly critical = signal(true);
+  private readonly dark = signal(currentTheme().isDark());
+  private readonly project = signal(createInitialProject());
+  private readonly grid = viewChild<unknown, ElementRef<HTMLRevoGridElement>>(
+    'taskGrid',
+    { read: ElementRef },
+  );
 
-  toggleCriticalPath() {
-    this.showCriticalPath = !this.showCriticalPath;
-    this.refreshGantt();
-  }
+  readonly theme = computed(() => (this.dark() ? 'darkCompact' : 'compact'));
+  readonly data = computed(() =>
+    projectCapacity(this.project(), this.leveled()),
+  );
+  readonly roles = computed(() =>
+    roleOptions(this.project().resources.map(({ role }) => role)),
+  );
+  readonly period = computed(() =>
+    capacityPeriod(this.data(), this.date(), this.scale(), this.role()),
+  );
+  readonly columns = computed(() =>
+    capacityColumns(this.period(), this.scale()),
+  );
+  readonly team = computed(() => [this.period().team]);
+  readonly height = computed(() =>
+    capacityGridHeight(this.period().rows.length, this.scale()),
+  );
+  readonly gantt = computed(() =>
+    scheduleConfig(this.baseline(), this.critical(), this.leveled()),
+  );
+  readonly status = computed(() =>
+    this.leveled()
+      ? levelingResult(this.data().moved, this.data().conflicts)
+      : '',
+  );
 
-  ngOnDestroy() {
-    this.disconnectTheme();
-  }
-
-  private refreshGantt() {
-    this.gantt = createIndustryGanttConfig(
-      definition,
-      this.showBaseline,
-      this.showCriticalPath,
+  constructor() {
+    inject(DestroyRef).onDestroy(
+      observeCurrentTheme((dark) => this.dark.set(dark)),
     );
+  }
+
+  ngAfterViewInit() {
+    void this.refreshProject();
+  }
+
+  readonly changeView = (value: string | number) => {
+    this.view.set(value as PlanningView);
+    if (value === 'resources') void this.refreshProject();
+  };
+
+  readonly changeScale = (value: string | number) =>
+    this.scale.set(value as CapacityScale);
+
+  page(direction: -1 | 1) {
+    this.date.update((date) => shiftPeriod(date, this.scale(), direction));
+  }
+
+  private async refreshProject() {
+    const snapshot = await readProject(this.grid()?.nativeElement);
+    if (snapshot?.tasks.length) this.project.set(snapshot);
   }
 }

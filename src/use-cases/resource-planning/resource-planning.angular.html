@@ -1,0 +1,132 @@
+<section
+  class="pace"
+  [class.pace--dark]="theme() === 'darkCompact'"
+  [attr.aria-label]="labels.title"
+>
+  <header class="pace-header">
+    <h1>{{ labels.title }}</h1>
+    <p>{{ labels.subtitle }}</p>
+  </header>
+  <div class="pace-workspace">
+    <div class="pace-toolbar">
+      <rv-segmented-switch
+        [value]="view()"
+        [options]="viewOptions"
+        [ariaLabel]="labels.view"
+        role="tablist"
+        [onChange]="changeView"
+      />
+      @if (view() === 'resources') {
+      <div class="pace-actions">
+        <rv-button-group className="pace-period" [label]="labels.period">
+          <button
+            rvControl
+            type="button"
+            class="rv-btn-ghost"
+            [attr.aria-label]="labels.previous"
+            (click)="page(-1)"
+          >
+            ‹
+          </button>
+          <span class="pace-period-label" aria-live="polite"
+            >{{ period().label }}</span
+          >
+          <button
+            rvControl
+            type="button"
+            class="rv-btn-ghost"
+            [attr.aria-label]="labels.next"
+            (click)="page(1)"
+          >
+            ›
+          </button>
+        </rv-button-group>
+        <rv-segmented-switch
+          [value]="scale()"
+          [options]="scaleOptions"
+          [ariaLabel]="labels.scale"
+          role="radiogroup"
+          [onChange]="changeScale"
+        />
+        <div class="pace-role-slot">
+          <rv-dropdown
+            className="rv-select"
+            [value]="role() || allRoles"
+            [source]="roles()"
+            [config]="rolePickerConfig"
+            [onChange]="changeRole"
+          />
+        </div>
+        <button rvControl type="button" (click)="leveled.set(!leveled())">
+          {{ leveled() ? labels.undoLevel : labels.autoLevel }}
+        </button>
+      </div>
+      } @else {
+      <div class="pace-actions">
+        <button
+          rvControl
+          type="button"
+          [attr.aria-pressed]="baseline()"
+          (click)="baseline.set(!baseline())"
+        >
+          {{ labels.baseline }}
+        </button>
+        <button
+          rvControl
+          type="button"
+          [attr.aria-pressed]="critical()"
+          (click)="critical.set(!critical())"
+        >
+          {{ labels.criticalPath }}
+        </button>
+      </div>
+      }
+    </div>
+    @if (view() === 'resources') {
+    <div
+      class="pace-resource-panel"
+      role="region"
+      [attr.aria-label]="labels.heatmap"
+    >
+      <revo-grid
+        class="pace-capacity cell-border"
+        [theme]="theme()"
+        [columns]="columns()"
+        [plugins]="capacityPlugins"
+        [source]="period().rows"
+        [pinnedBottomSource]="team()"
+        [style.height.px]="height()"
+        [rowSize]="44"
+        [colSize]="capacityGridColumnSize(scale())"
+        [readonly]="true"
+        [hideAttribution]="true"
+        stretch="all"
+      />
+      <footer class="pace-footer">
+        <rv-legend [label]="labels.legend" [items]="capacityLegend" />
+        <span>{{ labels.hint }}</span>
+      </footer>
+    </div>
+    }
+    <div [hidden]="view() !== 'tasks'" class="pace-task-panel">
+      <revo-grid
+        #taskGrid
+        [theme]="theme()"
+        [columns]="taskColumns"
+        [source]="source"
+        [plugins]="taskPlugins"
+        [gantt]="gantt()"
+        [ganttDependencies]="dependencies"
+        [ganttCalendars]="calendars"
+        [ganttResources]="resources"
+        [ganttAssignments]="assignments"
+        [ganttBaselines]="baselines"
+        [rowSize]="40"
+        [hideAttribution]="true"
+        [range]="true"
+        [resize]="true"
+      />
+    </div>
+    <div class="pace-status" role="status">{{ status() }}</div>
+  </div>
+</section>

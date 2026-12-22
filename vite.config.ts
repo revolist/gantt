@@ -7,12 +7,9 @@ import vue from '@vitejs/plugin-vue';
 export default defineConfig(({ mode }) => ({
   base: './',
   optimizeDeps: {
-    exclude: [
-      '@revolist/ui/preact',
-      '@revolist/ui/preact-mount',
-      '@revolist/ui/react',
-      '@revolist/ui/vue',
-    ],
+    // Revo UI entry points share one vendored Preact runtime. Keep them on
+    // the same module graph so lazy controls can use that runtime's hooks.
+    exclude: ['@revolist/ui'],
   },
   resolve: {
     ...(mode === 'angular' ? { mainFields: ['module'] } : {}),

@@ -10,7 +10,10 @@ const industryUseCases = [
 for (const useCase of industryUseCases) {
   test(`${useCase.id} keeps its timeline aligned`, async ({ page }) => {
     await page.goto(`/?use-case=industry-${useCase.id}`);
-    const grid = page.locator('revo-grid');
+    if (useCase.id === 'resource-planning') {
+      await page.getByRole('tab', { name: 'Tasks' }).click();
+    }
+    const grid = page.locator('revo-grid:visible');
     const viewport = grid.locator('revogr-viewport-scroll.colPinEnd');
     const overlay = grid.locator('.gantt-viewport-col-pin-end');
     await expect(overlay).toBeVisible();
