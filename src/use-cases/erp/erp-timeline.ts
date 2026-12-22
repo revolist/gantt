@@ -291,7 +291,6 @@ export function createErpTimelineConfig({
     allowTaskCreate: true,
     taskCreateRow: false,
     scrollToTaskOnCellClick: true,
-    timelinePadding: false,
     resourcePlanning: resourcePlanning
       ? {
           enabled: true,

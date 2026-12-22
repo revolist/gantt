@@ -467,3 +467,24 @@ test('keeps package conflicts together and the status line behind task bars', as
     )
     .toBe(true);
 });
+
+test('keeps an empty week after the latest ERP task', async ({ page }) => {
+  const grid = page.locator('revo-grid.erp-cockpit-gantt');
+  await expect
+    .poll(() =>
+      grid.evaluate(async (element) => {
+        const plugins = await (element as HTMLRevoGridElement).getPlugins();
+        const gantt = plugins.find(
+          (plugin) => 'scrollToTimelineDate' in plugin,
+        ) as {
+          scrollToTimelineDate(date: string): Promise<boolean>;
+          getVisibleRange(): { endDate: string } | null;
+        };
+        const reached = await gantt.scrollToTimelineDate('2026-10-07');
+        return (
+          reached && (gantt.getVisibleRange()?.endDate ?? '') >= '2026-10-07'
+        );
+      }),
+    )
+    .toBe(true);
+});
