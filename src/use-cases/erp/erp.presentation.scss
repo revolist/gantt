@@ -237,6 +237,10 @@
     stroke-dasharray: none;
   }
 }
+revo-grid.erp-cockpit-gantt.gantt-plugin .gantt-task-name-cell > .rv-tree-cell {
+  height: 100%;
+}
+
 .erp-cockpit-gantt {
   .rgHeaderCell {
     font-weight: 600;
@@ -435,32 +439,6 @@
   align-items: center;
   gap: 5px;
 }
-.erp-timeline-markers {
-  position: absolute;
-  inset-inline-start: calc(100% + 6px);
-  inset-block-start: 50%;
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  transform: translateY(calc(-50% - 11px));
-  pointer-events: none;
-}
-.erp-timeline-markers .erp-issue-pill {
-  gap: 3px;
-}
-.erp-timeline-markers .erp-cockpit-alert-icon {
-  inline-size: 9px;
-  block-size: 9px;
-}
-.erp-timeline-markers [data-tooltip] {
-  pointer-events: auto;
-  cursor: help;
-
-  &:focus-visible {
-    outline: 2px solid var(--rv-ui-accent);
-    outline-offset: 2px;
-  }
-}
 .erp-issue-pill {
   display: inline-flex;
   align-items: center;
@@ -475,8 +453,7 @@
     sans-serif;
   font-variant-numeric: tabular-nums;
 }
-.erp-issue-pill--blocking,
-.erp-issue-pill--slip {
+.erp-issue-pill--blocking {
   background: var(--erp-issue-blocking-bg);
   color: var(--erp-issue-blocking);
 }
@@ -686,4 +663,9 @@
     var(--erp-issue-blocking-bg)
   );
   --rv-ui-badge-fg: var(--erp-issue-blocking);
+}
+
+// Keep the published status line behind task bars and conflict controls.
+.erp-cockpit revo-grid.gantt-plugin .gantt-timeline-background-layer-root {
+  z-index: 0;
 }

@@ -20,12 +20,6 @@ import { badgeClassName } from '@revolist/ui';
 import { ERP_GANTT_CONFIG } from './erp.data';
 import type { ErpConflict } from './erp-conflicts';
 
-function describeScheduleFindings(findings: readonly ErpConflict[]): string {
-  return findings
-    .map(({ title, detail }) => title + '\n' + detail)
-    .join('\n\n');
-}
-
 export type ErpTimelineIssues = ReadonlyMap<string, readonly ErpConflict[]>;
 
 export type ErpZoom = 'days' | 'weeks' | 'months';
@@ -181,7 +175,9 @@ export function createErpTimelineColumns(
   ];
 }
 
-export function createErpStateColumn(issues?: ErpTimelineIssues): ColumnRegular {
+export function createErpStateColumn(
+  issues?: ErpTimelineIssues,
+): ColumnRegular {
   return {
     prop: 'statusLabel',
     name: 'State',
@@ -263,7 +259,6 @@ export interface ErpTimelineOptions {
   readonly showCriticalPath: boolean;
   readonly zoom: ErpZoom;
   readonly resourcePlanning?: boolean;
-  readonly issues?: ErpTimelineIssues;
   readonly findings?: readonly GanttConflictFinding[];
   readonly dark?: boolean;
 }
@@ -283,13 +278,12 @@ export function createErpTimelineConfig({
   showCriticalPath,
   zoom,
   resourcePlanning,
-  issues,
   findings = [],
   dark = false,
 }: ErpTimelineOptions): GanttPluginConfig {
   return {
     ...ERP_GANTT_CONFIG,
-    conflicts: { findings, includeSchedulerConflicts: false },
+    conflicts: { findings },
     zoomPreset: zoomIds[zoom],
     zoom: { levels: zoomLevels, defaultLevelId: zoomIds[zoom] },
     initialTimelineWidth: '54%',
@@ -314,43 +308,6 @@ export function createErpTimelineConfig({
       taskLabelPlacement: 'auto',
       timeRanges: [],
       taskBarColorHook: ({ row }) => cockpitBarColors(row, dark),
-      dependencyTooltipHook: ({ dependency, defaultTooltip }) => {
-        const sequenceFindings = (
-          issues?.get(dependency.successorTaskId) ?? []
-        ).filter(
-          ({ category, relatedOperationIds }) =>
-            category === 'sequence' &&
-            relatedOperationIds.includes(dependency.predecessorTaskId),
-        );
-        return sequenceFindings.length
-          ? defaultTooltip + '\n\n' + describeScheduleFindings(sequenceFindings)
-          : undefined;
-      },
-      taskBarContentHook: ({ h, row, defaultContent }) => {
-        const slip = showBaseline ? (row.finishVarianceDays ?? 0) : 0;
-        if (row.taskKind !== 'task' || slip <= 0) return defaultContent;
-        const finding = issues
-          ?.get(row.id)
-          ?.find(({ kind }) => kind === 'baseline-slip');
-        return [
-          ...defaultContent,
-          h('span', { class: 'erp-timeline-markers' }, [
-            h(
-              'span',
-              {
-                class: 'erp-issue-pill erp-issue-pill--slip',
-                'tooltip-type': 'erp-conflict',
-                'data-tooltip':
-                  finding?.detail ??
-                  `${row.name} finishes ${Math.round(slip * 10) / 10} days after baseline.`,
-                'aria-label': 'Slip vs baseline',
-                tabIndex: 0,
-              },
-              `+${Math.round(slip * 10) / 10}d`,
-            ),
-          ]),
-        ];
-      },
     },
   };
 }

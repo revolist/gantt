@@ -21,7 +21,10 @@ test('centers Operation labels on initial load and after switching views', async
             .closest('.rgRow')
             ?.querySelector('.erp-work-order');
           if (!order) return Infinity;
-          const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+          const walker = document.createTreeWalker(
+            element,
+            NodeFilter.SHOW_TEXT,
+          );
           while (walker.nextNode()) {
             if (
               walker.currentNode.textContent?.trim() !==
@@ -176,7 +179,8 @@ test('restores the task hierarchy after leaving Resource planning', async ({
 }) => {
   const grid = page.locator('revo-grid.erp-cockpit-gantt');
   const treeToggle = (name: string) =>
-    grid.getByRole('button', { name, exact: true })
+    grid
+      .getByRole('button', { name, exact: true })
       .and(grid.locator('button[aria-expanded]'));
   const release = treeToggle('August production release');
   const order = treeToggle('Servo pump assembly · 24 units');
@@ -261,26 +265,26 @@ test('uses native conflict markers, tooltips, and task-specific findings', async
 test('native conflict drawer starts populated and applies safe fixes', async ({
   page,
 }) => {
-  const trigger = page.getByRole('button', { name: 'Conflicts 21' });
+  const trigger = page.getByRole('button', { name: 'Conflicts 25' });
   await trigger.click();
   const drawer = page.getByRole('dialog', { name: 'Schedule conflicts' });
-  await expect(drawer.locator('article')).toHaveCount(21);
+  await expect(drawer.locator('article')).toHaveCount(25);
   await expect(
     drawer.getByText('Supplier hold', { exact: true }),
   ).toBeVisible();
   await drawer.getByRole('button', { name: 'Reschedule safely' }).click();
-  await expect(drawer.locator('article')).toHaveCount(20);
+  await expect(drawer.locator('article')).toHaveCount(24);
   await drawer.getByRole('button', { name: 'Close conflicts' }).click();
   await expect(
-    page.getByRole('button', { name: 'Conflicts 20' }),
+    page.getByRole('button', { name: 'Conflicts 24' }),
   ).toBeVisible();
 });
 
 test('native conflict drawer remains usable in dark mode', async ({ page }) => {
   await page.getByRole('button', { name: 'Toggle dark mode' }).click();
-  await page.getByRole('button', { name: 'Conflicts 21' }).click();
+  await page.getByRole('button', { name: 'Conflicts 25' }).click();
   const drawer = page.getByRole('dialog', { name: 'Schedule conflicts' });
-  await expect(drawer.locator('article')).toHaveCount(21);
+  await expect(drawer.locator('article')).toHaveCount(25);
   await expect(
     drawer.getByText('Supplier hold', { exact: true }),
   ).toBeVisible();
@@ -292,9 +296,9 @@ test('opens native conflicts from the board and shows a task on the timeline', a
   page,
 }) => {
   await page.getByRole('button', { name: 'Board', exact: true }).click();
-  await page.getByRole('button', { name: 'Conflicts 21' }).click();
+  await page.getByRole('button', { name: 'Conflicts 25' }).click();
   const drawer = page.getByRole('dialog', { name: 'Schedule conflicts' });
-  await expect(drawer.locator('article')).toHaveCount(21);
+  await expect(drawer.locator('article')).toHaveCount(25);
   await drawer
     .getByRole('button', { name: 'Show on timeline' })
     .first()
@@ -407,4 +411,59 @@ test('saving Gantt workflow status moves the same card between Board lanes', asy
     await expect.poll(currentLane).toBe(lane);
   }
   await expect(card).toHaveCount(1);
+});
+
+test('keeps package conflicts together and the status line behind task bars', async ({
+  page,
+}) => {
+  const grid = page.locator('revo-grid.erp-cockpit-gantt');
+  const marker = grid.locator('[data-gantt-conflict-task="wo-8041-coating"]');
+  await expect(marker).toBeVisible();
+  await expect(grid.locator('.erp-timeline-markers')).toHaveCount(0);
+  const layer = await grid.evaluate((element) => {
+    const line = element.querySelector('.gantt-background__project-line')!;
+    const bar = element.querySelector(
+      '[data-gantt-task-id="wo-8041-coating"]',
+    )!;
+    const lineRect = line.getBoundingClientRect();
+    const barRect = bar.getBoundingClientRect();
+    const root = element.querySelector(
+      '.gantt-timeline-background-layer-root',
+    )!;
+    const canvas = element.querySelector(
+      'revogr-viewport-scroll.colPinEnd .content-wrapper',
+    )!;
+    return {
+      intersects: lineRect.left > barRect.left && lineRect.left < barRect.right,
+      lineLayer: Number(getComputedStyle(root).zIndex),
+      canvasLayer: Number(getComputedStyle(canvas).zIndex),
+    };
+  });
+  expect(layer.intersects).toBe(true);
+  expect(layer.lineLayer).toBeLessThan(layer.canvasLayer);
+  const findings = await grid.evaluate(async (element) => {
+    const plugins = await (element as HTMLRevoGridElement).getPlugins();
+    const gantt = plugins.find((plugin) => 'getConflicts' in plugin) as {
+      getConflicts(): Array<{ schedulerConflict?: unknown; title: string }>;
+    };
+    return gantt.getConflicts().map(({ schedulerConflict, title }) => ({
+      native: !!schedulerConflict,
+      title,
+    }));
+  });
+  expect(findings.some(({ native }) => native)).toBe(true);
+  expect(findings.some(({ title }) => title === 'Slip vs baseline')).toBe(true);
+  await marker.click();
+  const drawer = page.getByRole('dialog', { name: 'Schedule conflicts' });
+  await expect(drawer.getByText('Slip vs baseline')).toBeVisible();
+  await drawer.getByRole('button', { name: 'Close conflicts' }).click();
+  await page.getByRole('button', { name: 'Filter conflicts' }).click();
+  await expect
+    .poll(async () =>
+      grid.evaluate(async (element) => {
+        const rows = await (element as HTMLRevoGridElement).getVisibleSource();
+        return rows.some(({ id }) => id === 'wo-8041-materials');
+      }),
+    )
+    .toBe(true);
 });

@@ -98,7 +98,6 @@ function configureErpGrid(
     showBaseline: true,
     showCriticalPath: true,
     zoom: 'days',
-    issues,
     findings,
     dark,
   });
@@ -228,7 +227,6 @@ export function mountErpCockpit(
       showBaseline,
       showCriticalPath,
       zoom,
-      issues: timelineIssues,
       findings,
       dark,
       resourcePlanning: view === 'resources',
@@ -246,16 +244,13 @@ export function mountErpCockpit(
     ui.boardHost.hidden = view !== 'board';
     grid.hidden = !isTimeline;
     if (isTimeline) return;
+    const conflictIds = problemOnly ? getConflictTaskIds() : undefined;
     const rows = erpCockpitRows(plugin).filter((row) => {
       const match = [row.name, row.orderNumber, row.workCenter]
         .join(' ')
         .toLowerCase()
         .includes(query.toLowerCase());
-      return (
-        match &&
-        (!problemOnly ||
-          issues.some(({ operationId }) => operationId === String(row.id)))
-      );
+      return match && (!conflictIds || conflictIds.has(String(row.id)));
     });
     if (view === 'board') {
       board ??= mountErpBoard(
@@ -321,11 +316,21 @@ export function mountErpCockpit(
     }
   }
 
+  function getConflictTaskIds() {
+    if (!plugin) return new Set(issues.map(({ operationId }) => operationId));
+    return new Set(
+      plugin
+        .getConflicts()
+        .flatMap(({ taskId, relatedTaskIds }) => [
+          String(taskId),
+          ...(relatedTaskIds ?? []).map(String),
+        ]),
+    );
+  }
+
   function applyConflictFilter() {
     const ids =
-      problemOnly && view === 'tasks'
-        ? new Set(issues.map(({ operationId }) => operationId))
-        : undefined;
+      problemOnly && view === 'tasks' ? getConflictTaskIds() : undefined;
     if (!gridReady) return Promise.resolve();
     return filterErpTimelineRows(grid, ids, view === 'tasks' ? query : '');
   }
@@ -431,7 +436,9 @@ export function mountErpCockpit(
         config();
       }
     }
-    conflictCount.textContent = String(issues.length);
+    conflictCount.textContent = String(
+      plugin?.getConflicts().length ?? issues.length,
+    );
     const orders = new Set(
       rows.flatMap(({ id, orderNumber }) =>
         id === 'erp-release' || !orderNumber ? [] : [orderNumber],

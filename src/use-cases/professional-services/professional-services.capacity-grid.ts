@@ -103,7 +103,6 @@ export async function focusBooking(
   selection: ResourceSelection,
 ) {
   if (!grid) return;
-  await grid.componentOnReady();
   if (!grid.isConnected) return;
 
   const x = dayIndex.get(selection.date);
