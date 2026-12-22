@@ -8,8 +8,6 @@ import {
 import { MultiSelect } from '@revolist/ui/preact';
 import { h } from 'preact';
 import { renderPreactInto } from '@revolist/ui/preact-mount';
-import moonIcon from '@fortawesome/fontawesome-free/svgs/regular/moon.svg?url';
-import sunIcon from '@fortawesome/fontawesome-free/svgs/regular/sun.svg?url';
 import plusIcon from '@fortawesome/fontawesome-free/svgs/solid/plus.svg?url';
 import cogIcon from '@fortawesome/fontawesome-free/svgs/solid/gear.svg?url';
 import filterIcon from '@fortawesome/fontawesome-free/svgs/solid/filter.svg?url';
@@ -204,11 +202,10 @@ export function mountErpCockpit(
   let zoom: ErpZoom = 'days';
   let showBaseline = true;
   let showCriticalPath = true;
-  let problemOnly = false;
+  let excludeConflicts = false;
   let query = '';
   let plugin: GanttPlugin | undefined;
   let board: ReturnType<typeof mountErpBoard> | undefined;
-  let themeOverride: boolean | undefined;
   let dark = false;
   let issues: ErpConflict[] = [];
   let timelineIssues = new Map<string, ErpConflict[]>();
@@ -244,13 +241,13 @@ export function mountErpCockpit(
     ui.boardHost.hidden = view !== 'board';
     grid.hidden = !isTimeline;
     if (isTimeline) return;
-    const conflictIds = problemOnly ? getConflictTaskIds() : undefined;
+    const conflictIds = excludeConflicts ? getConflictTaskIds() : undefined;
     const rows = erpCockpitRows(plugin).filter((row) => {
       const match = [row.name, row.orderNumber, row.workCenter]
         .join(' ')
         .toLowerCase()
         .includes(query.toLowerCase());
-      return match && (!conflictIds || conflictIds.has(String(row.id)));
+      return match && (!conflictIds || !conflictIds.has(String(row.id)));
     });
     if (view === 'board') {
       board ??= mountErpBoard(
@@ -295,7 +292,7 @@ export function mountErpCockpit(
     // Keep an unrelated filter from hiding the conflict that was explicitly selected.
     query = '';
     ui.search.value = '';
-    problemOnly = false;
+    excludeConflicts = false;
     renderConflictFilter();
     searchErpTimeline(grid, '');
     void applyConflictFilter()
@@ -330,7 +327,7 @@ export function mountErpCockpit(
 
   function applyConflictFilter() {
     const ids =
-      problemOnly && view === 'tasks' ? getConflictTaskIds() : undefined;
+      excludeConflicts && view === 'tasks' ? getConflictTaskIds() : undefined;
     if (!gridReady) return Promise.resolve();
     return filterErpTimelineRows(grid, ids, view === 'tasks' ? query : '');
   }
@@ -497,10 +494,10 @@ export function mountErpCockpit(
     t('Conflicts'),
     () => {
       if (view !== 'tasks') chooseView('tasks');
-      if (query || problemOnly) {
+      if (query || excludeConflicts) {
         query = '';
         ui.search.value = '';
-        problemOnly = false;
+        excludeConflicts = false;
         renderConflictFilter();
         syncSearch();
       }
@@ -521,23 +518,23 @@ export function mountErpCockpit(
   conflictControl.prepend(conflictIcon);
   conflictControl.append(conflictCount);
   const filter = button('', () => {
-    problemOnly = !problemOnly;
+    excludeConflicts = !excludeConflicts;
     renderConflictFilter();
-    if (problemOnly && view === 'resources') {
+    if (excludeConflicts && view === 'resources') {
       chooseView('tasks');
       return;
     }
     syncSearch();
   });
-  filter.setAttribute('aria-label', t('Filter conflicts'));
+  filter.setAttribute('aria-label', t('Exclude conflicts'));
   filter.classList.add('erp-cockpit-filter');
   const funnel = element('img', 'erp-cockpit-icon');
   funnel.src = filterIcon;
   funnel.alt = '';
   const filterLabel = element('span');
   function renderConflictFilter() {
-    filter.setAttribute('aria-pressed', String(problemOnly));
-    filterLabel.textContent = t(problemOnly ? 'Conflicts only' : 'No conflict');
+    filter.setAttribute('aria-pressed', String(excludeConflicts));
+    filterLabel.textContent = t('Exclude conflicts');
   }
   filter.append(funnel, filterLabel);
   renderConflictFilter();
@@ -639,15 +636,6 @@ export function mountErpCockpit(
       refresh();
     },
   );
-  const themeToggle = button('', () => {
-    themeOverride = !dark;
-    setTheme(themeOverride);
-  });
-  themeToggle.classList.add('erp-cockpit-icon-button');
-  const themeIcon = element('img', 'erp-cockpit-icon');
-  themeIcon.alt = '';
-  themeToggle.append(themeIcon);
-  themeToggle.setAttribute('aria-label', t('Toggle dark mode'));
   const newOrder = button('', newOrderDialog.open, 'rv-btn-solid');
   newOrder.classList.add('erp-cockpit-icon-button');
   newOrder.setAttribute('aria-label', t('New work order'));
@@ -656,7 +644,6 @@ export function mountErpCockpit(
   addIcon.src = plusIcon;
   addIcon.alt = '';
   newOrder.append(addIcon);
-  ui.actions.append(themeToggle);
   ui.viewControls.prepend(newOrder);
 
   function setTheme(value: boolean) {
@@ -668,13 +655,9 @@ export function mountErpCockpit(
       config();
     }
     if (board) board.grid.theme = industryGridTheme(definition, value);
-    themeIcon.src = value ? sunIcon : moonIcon;
-    themeToggle.setAttribute('aria-pressed', String(value));
   }
 
-  const disconnectTheme = observeCurrentTheme((value) =>
-    setTheme(themeOverride ?? value),
-  );
+  const disconnectTheme = observeCurrentTheme(setTheme);
   ui.search.addEventListener(
     'input',
     () => {

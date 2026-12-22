@@ -432,7 +432,7 @@ export async function filterErpTimelineRows(
     const visible = new Set<string>();
     const expand = new Set<string>();
     for (const { id } of rows) {
-      if (conflictIds && !conflictIds.has(id)) continue;
+      if (conflictIds?.has(id)) continue;
       const ancestors = parentIdsForRow(parents, id);
       if (
         search &&

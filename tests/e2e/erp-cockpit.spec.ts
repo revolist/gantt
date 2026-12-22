@@ -144,7 +144,7 @@ test('shows live alternate views and creates a searchable order', async ({
     'true',
   );
   await page.getByRole('button', { name: 'Today' }).click();
-  await page.getByRole('button', { name: 'Toggle dark mode' }).click();
+  await page.emulateMedia({ colorScheme: 'dark' });
   await expect(page.locator('.erp-cockpit')).toHaveAttribute(
     'data-theme',
     'dark',
@@ -281,7 +281,7 @@ test('native conflict drawer starts populated and applies safe fixes', async ({
 });
 
 test('native conflict drawer remains usable in dark mode', async ({ page }) => {
-  await page.getByRole('button', { name: 'Toggle dark mode' }).click();
+  await page.emulateMedia({ colorScheme: 'dark' });
   await page.getByRole('button', { name: 'Conflicts 25' }).click();
   const drawer = page.getByRole('dialog', { name: 'Schedule conflicts' });
   await expect(drawer.locator('article')).toHaveCount(25);
@@ -457,7 +457,7 @@ test('keeps package conflicts together and the status line behind task bars', as
   const drawer = page.getByRole('dialog', { name: 'Schedule conflicts' });
   await expect(drawer.getByText('Slip vs baseline')).toBeVisible();
   await drawer.getByRole('button', { name: 'Close conflicts' }).click();
-  await page.getByRole('button', { name: 'Filter conflicts' }).click();
+  await page.getByRole('button', { name: 'Exclude conflicts' }).click();
   await expect
     .poll(async () =>
       grid.evaluate(async (element) => {
@@ -465,7 +465,7 @@ test('keeps package conflicts together and the status line behind task bars', as
         return rows.some(({ id }) => id === 'wo-8041-materials');
       }),
     )
-    .toBe(true);
+    .toBe(false);
 });
 
 test('keeps an empty week after the latest ERP task', async ({ page }) => {
@@ -487,4 +487,57 @@ test('keeps an empty week after the latest ERP task', async ({ page }) => {
       }),
     )
     .toBe(true);
+});
+
+test('labels the conflict filter and follows the host theme without a theme switch', async ({
+  page,
+}) => {
+  const filter = page.getByRole('button', { name: 'Exclude conflicts' });
+  await expect(filter).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Toggle dark mode' }),
+  ).toHaveCount(0);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('.erp-cockpit')).toHaveAttribute(
+    'data-theme',
+    'dark',
+  );
+});
+
+test('excludes conflict tasks across timeline, table and board and restores them', async ({
+  page,
+}) => {
+  const filter = page.getByRole('button', { name: 'Exclude conflicts' });
+  const grid = page.locator('revo-grid.erp-cockpit-gantt');
+  const rowIds = () =>
+    grid.evaluate(async (element) =>
+      (await (element as HTMLRevoGridElement).getVisibleSource()).map(
+        ({ id }) => id,
+      ),
+    );
+  await filter.click();
+  await expect(filter).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(rowIds).not.toContain('wo-8041-materials');
+  await expect.poll(rowIds).toContain('wo-8042-cabinet');
+  await page.getByRole('button', { name: 'Table', exact: true }).click();
+  await expect(
+    page.getByRole('cell', { name: 'Release bearing and seal kits' }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole('cell', { name: 'Fabricate cabinet enclosures' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Board', exact: true }).click();
+  await expect(
+    page.locator('[data-kanban-card-id="wo-8041-materials"]'),
+  ).toHaveCount(0);
+  await expect(
+    page.locator('[data-kanban-card-id="wo-8042-cabinet"]'),
+  ).toBeVisible();
+  await filter.click();
+  await expect(filter).toHaveAttribute('aria-pressed', 'false');
+  await expect(
+    page.locator('[data-kanban-card-id="wo-8041-materials"]'),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Task view', exact: true }).click();
+  await expect.poll(rowIds).toContain('wo-8041-materials');
 });

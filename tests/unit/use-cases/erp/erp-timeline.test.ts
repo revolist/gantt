@@ -86,7 +86,7 @@ describe('ERP timeline projection', () => {
     );
   });
 
-  it('filters conflicts without removing their orders or release context', async () => {
+  it('excludes conflicts without removing their orders or release context', async () => {
     const grid = {
       getSource: vi.fn().mockResolvedValue([
         { id: 'release', parentId: null },
@@ -99,7 +99,7 @@ describe('ERP timeline projection', () => {
     const gridElement = grid as unknown as HTMLRevoGridElement;
     await filterErpTimelineRows(gridElement, new Set(['affected-op']));
     expect(grid.addTrimmed).toHaveBeenLastCalledWith(
-      { 3: true },
+      { 2: true },
       'erp-conflicts',
     );
     await filterErpTimelineRows(gridElement);
