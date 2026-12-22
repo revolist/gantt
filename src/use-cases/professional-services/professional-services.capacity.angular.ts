@@ -10,6 +10,7 @@ import {
 import { RevoGrid } from '@revolist/angular-datagrid';
 import type { FocusAfterRenderEvent } from '@revolist/revogrid';
 import {
+  bookingGridRendered,
   capacityColumns,
   focusBooking,
   focusedBooking,
@@ -35,6 +36,7 @@ export class DeliveryCapacity {
   @Input({ required: true }) selected!: ResourceSelection;
   @Output() readonly select = new EventEmitter<ResourceSelection>();
   readonly columns = capacityColumns;
+  readonly bookingGridRendered = bookingGridRendered;
 
   ngAfterViewInit() {
     this.ngOnChanges();

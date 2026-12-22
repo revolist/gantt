@@ -4,6 +4,7 @@ import {
   type ResourceSelection,
 } from './professional-services.capacity';
 import {
+  bookingGridRendered,
   capacityColumns,
   focusBooking,
   focusedBooking,
@@ -83,6 +84,7 @@ export function createResourcePanel(
     render(selection);
     void focusBooking(grid, capacity, selection);
   }
+  grid.addEventListener('aftergridrender', bookingGridRendered);
   grid.addEventListener('afterfocus', ({ detail }) => {
     const selection = focusedBooking(detail);
     if (!selection) return;
@@ -90,7 +92,7 @@ export function createResourcePanel(
     render(selection);
     onSelect(selection);
   });
-  render(chosen);
+  select(chosen);
   panel.append(grid, breakdown);
   return { panel, select, grid };
 }

@@ -10,6 +10,7 @@
     [hideAttribution]="true"
     [stretch]="'all'"
     aria-label="Daily consultant bookings"
+    (aftergridrender)="bookingGridRendered($event)"
     (afterfocus)="handleFocus($event)"
   />
   <div class="helio-breakdown" aria-live="polite">

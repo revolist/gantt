@@ -11,6 +11,7 @@
       :hide-attribution="true"
       stretch="all"
       aria-label="Daily consultant bookings"
+      @aftergridrender="bookingGridRendered"
       @afterfocus="handleFocus"
     />
     <div class="helio-breakdown" aria-live="polite">
@@ -53,6 +54,7 @@ import { computed, ref, watch } from 'vue';
 import RevoGrid from '@revolist/vue3-datagrid';
 import type { FocusAfterRenderEvent } from '@revolist/revogrid';
 import {
+  bookingGridRendered,
   capacityColumns,
   focusBooking,
   focusedBooking,

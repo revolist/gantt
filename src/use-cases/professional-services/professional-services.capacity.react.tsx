@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { RevoGrid } from '@revolist/react-datagrid';
 import {
+  bookingGridRendered,
   capacityColumns,
   focusBooking,
   focusedBooking,
@@ -37,6 +38,7 @@ export function DeliveryCapacity(props: CapacityProps) {
         hideAttribution
         stretch="all"
         aria-label="Daily consultant bookings"
+        onAftergridrender={bookingGridRendered}
         onAfterfocus={({ detail }) => {
           const selected = focusedBooking(detail);
           if (selected) props.onSelect(selected);

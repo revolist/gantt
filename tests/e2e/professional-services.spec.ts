@@ -92,6 +92,34 @@ test('client delivery plan toggles overlays and navigates to the report date', a
   await expect(grid.getByText('July', { exact: true })).toBeInViewport();
 });
 
+test('focuses the first selected booking and subsequent resource selections', async ({
+  page,
+}) => {
+  await page.goto('./?use-case=industry-professional-services');
+  await page.getByRole('button', { name: '1 capacity conflict' }).click();
+  const capacityGrid = page.locator('revo-grid.helio-capacity-grid');
+  const focusedBooking = () =>
+    capacityGrid.evaluate(async (grid: HTMLRevoGridElement) => {
+      const focus = await grid.getFocused();
+      return [focus?.model?.id, focus?.column?.prop];
+    });
+  await expect.poll(focusedBooking).toEqual(['amelia', '2026-09-16']);
+  await expect(
+    page.getByText('150% booked · 12 h of 8 h · 4 h over'),
+  ).toBeVisible();
+
+  await capacityGrid
+    .locator('[aria-label="Noah Williams, 16 Sep, 0% booked"]')
+    .click();
+  await expect.poll(focusedBooking).toEqual(['noah', '2026-09-16']);
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(focusedBooking).toEqual(['noah', '2026-09-17']);
+  await expect(page.getByText('Noah Williams · Thu 17 Sep')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Today' }).click();
+  await expect.poll(focusedBooking).toEqual(['noah', '2026-09-08']);
+});
+
 test('resource heatmap drills into overbooked and free days and retains task overlay controls', async ({
   page,
 }) => {
