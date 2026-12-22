@@ -14,13 +14,6 @@ const industryUseCases = [
     bar: '.gantt-bar',
   },
   {
-    id: 'industry-professional-services',
-    project: 'psa-client-portfolio-q3-2026',
-    tasks: 19,
-    dependencies: 14,
-    bar: '.gantt-bar',
-  },
-  {
     id: 'industry-construction',
     project: 'riverside-clinic-expansion-2026',
     tasks: 21,

@@ -1,160 +1,147 @@
-import '@revolist/ui/styles.css';
-import { UiControlDirective } from '@revolist/ui/angular-control';
-import { Component, NO_ERRORS_SCHEMA, ViewEncapsulation } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  NO_ERRORS_SCHEMA,
+  ViewChild,
+  ViewEncapsulation,
+} from '@angular/core';
 import type { OnDestroy } from '@angular/core';
 import { RevoGrid } from '@revolist/angular-datagrid';
-import type { GanttPluginConfig } from '@revolist/gantt';
+import { Legend } from '@revolist/ui/angular/legend';
+import { SegmentedSwitch } from '@revolist/ui/angular/segmented-switch';
+import { UiControlDirective } from '@revolist/ui/angular-control';
+import '@revolist/ui/styles.css';
 import { currentTheme, observeCurrentTheme } from '../../theme';
-import { PROFESSIONAL_SERVICES_INDUSTRY_DEFINITION as definition } from './professional-services.data';
-import { createIndustryGanttConfig } from '../shared/industry-use-case.types';
+import { DeliveryCapacity } from './professional-services.capacity.angular';
 import {
-  industryGridClass,
-  industryGridTheme,
-  industryPlugins,
-  industryShellClass,
-} from '../shared/industry-use-case.shared';
+  createCapacity,
+  firstSelection,
+  readCapacity,
+  resourceLegend,
+  resourceRange,
+  resourceSubtitle,
+  type ResourceSelection,
+} from './professional-services.capacity';
+import {
+  PROFESSIONAL_SERVICES_TASKS as tasks,
+  PROFESSIONAL_SERVICES_BASELINES as baselines,
+  PROFESSIONAL_SERVICES_DEPENDENCIES as dependencies,
+  PROFESSIONAL_SERVICES_RESOURCES as resources,
+  PROFESSIONAL_SERVICES_ASSIGNMENTS as assignments,
+  PROFESSIONAL_SERVICES_CALENDARS as calendars,
+  REPORT_DATE,
+} from './professional-services.data';
+import {
+  columns,
+  gridClass,
+  plugins,
+  scheduleConfig,
+  scheduleRowSize,
+  showReportDate,
+  taskLegend,
+  taskSubtitle,
+  title,
+  viewOptions,
+  zoomOptions,
+  zoomSchedule,
+  type DeliveryView,
+  type DeliveryZoom,
+} from './professional-services.schedule';
 
 @Component({
   selector: 'professional-services-gantt-grid',
   standalone: true,
-  imports: [UiControlDirective, RevoGrid],
+  imports: [
+    UiControlDirective,
+    SegmentedSwitch,
+    RevoGrid,
+    DeliveryCapacity,
+    Legend,
+  ],
   schemas: [NO_ERRORS_SCHEMA],
   encapsulation: ViewEncapsulation.None,
-  styleUrls: [
-    '../shared/industry-use-case.scss',
-    './professional-services.presentation.scss',
-  ],
-  host: { class: 'industry-gantt-angular-host' },
-  template: `
-    <section
-      [class]="shellClass"
-      [attr.aria-label]="definition.productLabel + ' ' + definition.title"
-    >
-      <header class="industry-gantt-header">
-        <div class="industry-gantt-identity">
-          <span class="industry-gantt-mark">{{ definition.mark }}</span>
-          <div>
-            <div class="industry-gantt-product">
-              {{ definition.productLabel }}
-            </div>
-            <h1 class="industry-gantt-title">{{ definition.title }}</h1>
-            <p class="industry-gantt-subtitle">{{ definition.subtitle }}</p>
-          </div>
-        </div>
-        <div class="industry-gantt-metrics">
-          @for (metric of definition.metrics; track metric.label) {
-            <div
-              [class]="
-                'industry-gantt-metric industry-gantt-metric--' +
-                (metric.tone ?? 'default')
-              "
-            >
-              <strong class="industry-gantt-metric__value">{{
-                metric.value
-              }}</strong>
-              <span class="industry-gantt-metric__label">{{
-                metric.label
-              }}</span>
-            </div>
-          }
-        </div>
-        <div class="industry-gantt-sync">
-          <span class="industry-gantt-sync__dot"></span
-          >{{ definition.updatedLabel }}
-        </div>
-      </header>
-      <div class="industry-gantt-toolbar">
-        <span class="industry-gantt-toolbar__label">{{
-          definition.scheduleLabel
-        }}</span>
-        <span class="industry-gantt-toolbar__legend">{{
-          definition.riskLegendLabel
-        }}</span>
-        <button
-          rvControl
-          type="button"
-          class="rv-choice-chip industry-gantt-toggle"
-          [attr.aria-pressed]="showBaseline"
-          (click)="toggleBaseline()"
-        >
-          Baseline
-        </button>
-        <button
-          rvControl
-          type="button"
-          class="rv-choice-chip industry-gantt-toggle"
-          [attr.aria-pressed]="showCriticalPath"
-          (click)="toggleCriticalPath()"
-        >
-          Critical path
-        </button>
-      </div>
-      <revo-grid
-        [class]="gridClass"
-        [theme]="theme"
-        [hideAttribution]="true"
-        [readonly]="false"
-        [range]="true"
-        [resize]="true"
-        [rowSize]="definition.grid?.rowSize ?? 34"
-        [rowHeaders]="definition.grid?.rowHeaders ?? false"
-        [autoSizeColumn]="false"
-        [plugins]="plugins"
-        [columns]="columns"
-        [source]="source"
-        [gantt]="gantt"
-        [ganttDependencies]="dependencies"
-        [ganttCalendars]="calendars"
-        [ganttResources]="resources"
-        [ganttAssignments]="assignments"
-        [ganttBaselines]="baselines"
-      >
-      </revo-grid>
-    </section>
-  `,
+  styleUrls: ['./professional-services.presentation.scss'],
+  templateUrl: './professional-services.angular.html',
 })
 export class ProfessionalServicesGanttComponent implements OnDestroy {
-  readonly definition = definition;
-  readonly plugins = industryPlugins();
-  readonly columns = [...definition.columns];
-  readonly source = [...definition.tasks];
-  readonly dependencies = [...definition.dependencies];
-  readonly calendars = [...definition.calendars];
-  readonly resources = [...definition.resources];
-  readonly assignments = [...definition.assignments];
-  readonly baselines = [...definition.baselines];
-  readonly gridClass = industryGridClass(definition);
-  showBaseline = false;
-  showCriticalPath = true;
-  gantt: GanttPluginConfig = createIndustryGanttConfig(definition, false, true);
-  private dark = currentTheme().isDark();
-  theme = industryGridTheme(definition, this.dark);
-  shellClass = industryShellClass(this.dark, definition.id);
-  private readonly disconnectTheme = observeCurrentTheme((value) => {
-    this.dark = value;
-    this.theme = industryGridTheme(definition, value);
-    this.shellClass = industryShellClass(value, definition.id);
+  @ViewChild('grid', { read: ElementRef })
+  grid?: ElementRef<HTMLRevoGridElement>;
+  readonly title = title;
+  readonly taskSubtitle = taskSubtitle;
+  readonly taskLegend = taskLegend;
+  readonly resourceSubtitle = resourceSubtitle;
+  readonly resourceRange = resourceRange;
+  readonly resourceLegend = resourceLegend;
+  readonly viewOptions = [...viewOptions];
+  readonly zoomOptions = [...zoomOptions];
+  readonly gridClass = gridClass;
+  readonly scheduleRowSize = scheduleRowSize;
+  readonly plugins = plugins;
+  readonly columns = columns;
+  readonly source = tasks.map((task) => ({ ...task }));
+  readonly dependencies = dependencies;
+  readonly calendars = calendars;
+  readonly resources = resources;
+  readonly assignments = assignments;
+  readonly baselines = baselines;
+  dark = currentTheme().isDark();
+  view: DeliveryView = 'tasks';
+  zoom: DeliveryZoom = 'week';
+  baseline = true;
+  criticalPath = true;
+  gantt = scheduleConfig(true, true);
+  capacity = createCapacity();
+  selected: ResourceSelection = firstSelection;
+
+  constructor(private readonly changeDetector: ChangeDetectorRef) {}
+
+  private readonly disconnect = observeCurrentTheme((dark) => {
+    this.dark = dark;
+    this.changeDetector.markForCheck();
   });
 
+  get resourcesVisible() {
+    return this.view === 'resources';
+  }
+
+  changeView = async (value: string | number) => {
+    this.view = value as DeliveryView;
+    this.changeDetector.markForCheck();
+    if (this.resourcesVisible) {
+      this.capacity = await readCapacity(this.grid?.nativeElement);
+      this.changeDetector.markForCheck();
+    }
+  };
+
+  changeZoom = (value: string | number) => {
+    this.zoom = value as DeliveryZoom;
+    this.changeDetector.markForCheck();
+    void zoomSchedule(this.grid?.nativeElement, this.zoom);
+  };
+
+  today() {
+    if (this.resourcesVisible)
+      this.selected = { ...this.selected, date: REPORT_DATE };
+    else void showReportDate(this.grid?.nativeElement);
+  }
+
+  openConflict() {
+    this.selected = firstSelection;
+    void this.changeView('resources');
+  }
+
   toggleBaseline() {
-    this.showBaseline = !this.showBaseline;
-    this.refreshGantt();
+    this.baseline = !this.baseline;
+    this.gantt = scheduleConfig(this.baseline, this.criticalPath);
   }
 
   toggleCriticalPath() {
-    this.showCriticalPath = !this.showCriticalPath;
-    this.refreshGantt();
+    this.criticalPath = !this.criticalPath;
+    this.gantt = scheduleConfig(this.baseline, this.criticalPath);
   }
 
   ngOnDestroy() {
-    this.disconnectTheme();
-  }
-
-  private refreshGantt() {
-    this.gantt = createIndustryGanttConfig(
-      definition,
-      this.showBaseline,
-      this.showCriticalPath,
-    );
+    this.disconnect();
   }
 }

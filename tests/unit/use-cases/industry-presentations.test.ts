@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 
 const industries = [
   'erp',
-  'professional-services',
   'construction',
   'manufacturing',
   'resource-planning',

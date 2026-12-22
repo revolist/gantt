@@ -29,7 +29,7 @@ const captureSpecs = {
     assetId: 'professional-services',
     projectId: 'psa-client-portfolio-q3-2026',
     minimumTasks: 16,
-    minimumDependencies: 10,
+    minimumDependencies: 9,
     interactionTarget: 'UAT readiness workshop',
     hoverBarIndex: 5,
     port: 4330,
@@ -245,7 +245,9 @@ try {
     name: 'Critical path',
     exact: true,
   });
-  await baseline.click();
+  if ((await baseline.getAttribute('aria-pressed')) !== 'true') {
+    await baseline.click();
+  }
   await page.waitForTimeout(1_700);
   if ((await baseline.getAttribute('aria-pressed')) !== 'true')
     throw new Error('Baseline control did not update');

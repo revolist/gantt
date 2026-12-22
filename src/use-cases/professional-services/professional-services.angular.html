@@ -1,0 +1,108 @@
+<section class="helio" [class.helio--dark]="dark" [attr.aria-label]="title">
+  <header class="helio-header">
+    <h1>{{ title }}</h1>
+    <p>{{ resourcesVisible ? resourceSubtitle : taskSubtitle }}</p>
+  </header>
+  <div class="helio-card">
+    <div
+      class="helio-toolbar"
+      role="toolbar"
+      [attr.aria-label]="resourcesVisible ? 'Resource tools' : 'Gantt tools'"
+    >
+      <rv-segmented-switch
+        [value]="view"
+        [options]="viewOptions"
+        ariaLabel="View"
+        role="tablist"
+        [onChange]="changeView"
+      />
+      @if (resourcesVisible) {
+      <span class="helio-range">{{ resourceRange }}</span>
+      } @else {
+      <rv-segmented-switch
+        [value]="zoom"
+        [options]="zoomOptions"
+        ariaLabel="Timeline scale"
+        role="radiogroup"
+        [onChange]="changeZoom"
+      />
+      }
+      <button rvControl type="button" (click)="today()">Today</button>
+      @if (resourcesVisible) {
+      <rv-legend
+        class="helio-tools"
+        label="Resource capacity"
+        [items]="resourceLegend"
+      />
+      } @else {
+      <div class="helio-tools">
+        <button
+          rvControl
+          type="button"
+          class="rv-btn-ghost"
+          (click)="openConflict()"
+        >
+          <i class="helio-swatch helio-swatch--conflict"></i>1 capacity conflict
+        </button>
+        <button
+          rvControl
+          type="button"
+          [attr.aria-pressed]="baseline"
+          (click)="toggleBaseline()"
+        >
+          <i class="helio-swatch helio-swatch--baseline"></i>Baseline
+        </button>
+        <button
+          rvControl
+          type="button"
+          [attr.aria-pressed]="criticalPath"
+          (click)="toggleCriticalPath()"
+        >
+          <i class="helio-swatch helio-swatch--critical"></i>Critical path
+        </button>
+      </div>
+      }
+    </div>
+    <div
+      [hidden]="resourcesVisible"
+      class="helio-task-panel"
+      aria-label="Gantt chart"
+    >
+      <revo-grid
+        #grid
+        [class]="gridClass"
+        [attr.data-scale]="zoom"
+        [theme]="dark ? 'darkCompact' : 'compact'"
+        [hideAttribution]="true"
+        [range]="true"
+        [resize]="true"
+        rowClass="deliveryRowClass"
+        [plugins]="plugins"
+        [columns]="columns"
+        [source]="source"
+        [gantt]="gantt"
+        [rowSize]="scheduleRowSize(baseline)"
+        [ganttDependencies]="dependencies"
+        [ganttCalendars]="calendars"
+        [ganttResources]="resources"
+        [ganttAssignments]="assignments"
+        [ganttBaselines]="baselines"
+      />
+      <footer class="helio-footer">
+        <rv-legend label="Schedule legend" [items]="taskLegend" />
+        <span
+          >{{ source.length }} tasks · {{ dependencies.length }} dependencies ·
+          working calendar Mon–Fri</span
+        >
+      </footer>
+    </div>
+    @if (resourcesVisible) {
+    <helio-capacity
+      [dark]="dark"
+      [capacity]="capacity"
+      [selected]="selected"
+      (select)="selected = $event"
+    />
+    }
+  </div>
+</section>

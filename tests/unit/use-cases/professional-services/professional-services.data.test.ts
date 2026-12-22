@@ -1,154 +1,77 @@
 import { describe, expect, it } from 'vitest';
 import {
-  PROFESSIONAL_SERVICES_ASSIGNMENTS,
-  PROFESSIONAL_SERVICES_BASELINES,
-  PROFESSIONAL_SERVICES_CALENDARS,
-  PROFESSIONAL_SERVICES_DEPENDENCIES,
-  PROFESSIONAL_SERVICES_INDUSTRY_DEFINITION,
-  PROFESSIONAL_SERVICES_RESOURCES,
-  PROFESSIONAL_SERVICES_TASK_IDS,
-  PROFESSIONAL_SERVICES_TASKS,
+  PROFESSIONAL_SERVICES_ASSIGNMENTS as assignments,
+  PROFESSIONAL_SERVICES_BASELINES as baselines,
+  PROFESSIONAL_SERVICES_CALENDARS as calendars,
+  PROFESSIONAL_SERVICES_DEPENDENCIES as dependencies,
+  PROFESSIONAL_SERVICES_RESOURCES as resources,
+  PROFESSIONAL_SERVICES_TASK_IDS as ids,
+  PROFESSIONAL_SERVICES_TASKS as tasks,
 } from '../../../../src/use-cases/professional-services/professional-services.data';
+import {
+  capacityDetails,
+  createCapacity,
+  firstSelection,
+} from '../../../../src/use-cases/professional-services/professional-services.capacity';
 
-describe('professional-services industry Gantt fixture', () => {
-  it('models a stable client portfolio with commercial and delivery context', () => {
-    expect(PROFESSIONAL_SERVICES_TASKS.map(({ id }) => id)).toEqual(
-      PROFESSIONAL_SERVICES_TASK_IDS,
-    );
-    expect(new Set(PROFESSIONAL_SERVICES_TASK_IDS).size).toBe(
-      PROFESSIONAL_SERVICES_TASK_IDS.length,
-    );
-    expect(PROFESSIONAL_SERVICES_TASKS).toHaveLength(19);
-    for (const task of PROFESSIONAL_SERVICES_TASKS) {
-      expect(task).toEqual(
-        expect.objectContaining({
-          clientName: expect.any(String),
-          commercialModel: expect.any(String),
-          projectCode: expect.any(String),
-          phase: expect.any(String),
-          owner: expect.any(String),
-          budgetBurn: expect.stringMatching(/%$/),
-          grossMargin: expect.stringMatching(/%$/),
-          statusLabel: expect.any(String),
-          startDate: expect.stringMatching(/^2026-(08|09|10)-/),
-        }),
-      );
+describe('client delivery plan fixture', () => {
+  it('connects each of the 18 authored tasks, nine dependencies and approved phase baselines', () => {
+    expect(tasks.map(({ id }) => id)).toEqual(ids);
+    expect(new Set(ids).size).toBe(18);
+    expect(dependencies).toHaveLength(9);
+    const taskIds = new Set<string>(ids);
+    const resourceIds = new Set(resources.map(({ id }) => id));
+    for (const task of tasks) {
+      if (task.parentId) expect(taskIds.has(task.parentId)).toBe(true);
+      expect(task.calendarId).toBe(calendars[0].id);
     }
-    expect(
-      PROFESSIONAL_SERVICES_TASKS.some(({ type }) => type === 'milestone'),
-    ).toBe(true);
-    expect(PROFESSIONAL_SERVICES_TASKS.map(({ phase }) => phase)).toEqual(
-      expect.arrayContaining([
-        'Discovery',
-        'Design',
-        'Build',
-        'UAT',
-        'Go-live',
-      ]),
+    for (const link of dependencies) {
+      expect(taskIds.has(link.predecessorTaskId)).toBe(true);
+      expect(taskIds.has(link.successorTaskId)).toBe(true);
+    }
+    for (const assignment of assignments) {
+      expect(taskIds.has(assignment.taskId)).toBe(true);
+      expect(resourceIds.has(assignment.resourceId)).toBe(true);
+    }
+    expect(baselines[0].tasks.map(({ taskId }) => taskId)).toEqual(
+      tasks.filter(({ type }) => type !== 'milestone').map(({ id }) => id),
     );
+  });
+
+  it('calculates the three overbooked days and the two contributing assignments', () => {
+    const capacity = createCapacity();
+    expect(capacity).toHaveLength(9);
+    const amelia = capacity.find(({ id }) => id === 'amelia')!;
+    expect(amelia.cells).toHaveLength(30);
+    expect(amelia.peak).toBe(150);
     expect(
-      PROFESSIONAL_SERVICES_TASKS.find(
-        ({ id }) => id === 'orion-uat-readiness',
-      ),
+      amelia.cells.filter(({ load }) => load > 100).map(({ date }) => date),
+    ).toEqual(['2026-09-16', '2026-09-17', '2026-09-18']);
+    expect(capacityDetails(capacity, firstSelection)).toMatchObject({
+      name: 'Amelia Grant · Wed 16 Sep',
+      total: '150% booked · 12 h of 8 h · 4 h over',
+      items: [
+        { client: 'Meridian Bank', load: 50, dates: '9 Sep – 18 Sep' },
+        { client: 'Orion Foods', load: 100, dates: '16 Sep – 22 Sep' },
+      ],
+    });
+  });
+
+  it('reflects assignment changes and provides a free consultant breakdown', () => {
+    const edited = assignments.filter(
+      ({ responsibility }) => responsibility !== 'Solution assurance',
+    );
+    const capacity = createCapacity(tasks, edited);
+    expect(capacityDetails(capacity, firstSelection)).toMatchObject({
+      total: '100% booked · 8 h of 8 h',
+      overloaded: false,
+      items: [{ client: 'Orion Foods', load: 100 }],
+    });
+    expect(
+      capacityDetails(capacity, { person: 'noah', date: firstSelection.date }),
     ).toMatchObject({
-      name: 'UAT readiness workshop',
-      workflowStatus: 'blocked',
-      risk: expect.stringContaining('double-booked'),
+      total: '0% booked · 0 h of 8 h',
+      items: [],
     });
-  });
-
-  it('keeps hierarchy, dependency, calendar, assignment, and full baseline references valid', () => {
-    const tasks = new Set<string>(PROFESSIONAL_SERVICES_TASK_IDS);
-    const calendars = new Set(
-      PROFESSIONAL_SERVICES_CALENDARS.map(({ id }) => id),
-    );
-    const resources = new Set(
-      PROFESSIONAL_SERVICES_RESOURCES.map(({ id }) => id),
-    );
-    for (const task of PROFESSIONAL_SERVICES_TASKS) {
-      if (task.parentId) expect(tasks.has(task.parentId)).toBe(true);
-      expect(calendars.has(task.calendarId!)).toBe(true);
-    }
-    expect(PROFESSIONAL_SERVICES_DEPENDENCIES.length).toBeGreaterThanOrEqual(
-      10,
-    );
-    for (const dependency of PROFESSIONAL_SERVICES_DEPENDENCIES) {
-      expect(tasks.has(dependency.predecessorTaskId)).toBe(true);
-      expect(tasks.has(dependency.successorTaskId)).toBe(true);
-    }
-    for (const assignment of PROFESSIONAL_SERVICES_ASSIGNMENTS) {
-      expect(tasks.has(assignment.taskId)).toBe(true);
-      expect(resources.has(assignment.resourceId)).toBe(true);
-    }
-    expect(
-      new Set(
-        PROFESSIONAL_SERVICES_BASELINES[0].tasks.map(({ taskId }) => taskId),
-      ),
-    ).toEqual(tasks);
-    expect(PROFESSIONAL_SERVICES_INDUSTRY_DEFINITION.gantt).toMatchObject({
-      id: 'psa-client-portfolio-q3-2026',
-      visuals: {
-        showDependencies: true,
-        baselineId: 'psa-approved-q3',
-        showCriticalPath: true,
-      },
-    });
-  });
-
-  it('shows the senior consultant capacity conflict across both client engagements', () => {
-    const amelia = PROFESSIONAL_SERVICES_RESOURCES.find(
-      ({ name }) => name === 'Amelia Grant',
-    );
-    const assignedTaskIds = PROFESSIONAL_SERVICES_ASSIGNMENTS.filter(
-      ({ resourceId }) => resourceId === amelia?.id,
-    ).map(({ taskId }) => taskId);
-    expect(assignedTaskIds).toEqual(
-      expect.arrayContaining([
-        'orion-design',
-        'orion-uat-readiness',
-        'meridian-discovery',
-        'meridian-design',
-      ]),
-    );
-    const orion = PROFESSIONAL_SERVICES_TASKS.find(
-      ({ id }) => id === 'orion-uat-readiness',
-    )!;
-    const meridian = PROFESSIONAL_SERVICES_TASKS.find(
-      ({ id }) => id === 'meridian-design',
-    )!;
-    expect(
-      orion.startDate <= meridian.endDate! &&
-        meridian.startDate <= orion.endDate!,
-    ).toBe(true);
-  });
-
-  it('uses a consulting-studio grid with client and commercial context', () => {
-    expect(PROFESSIONAL_SERVICES_INDUSTRY_DEFINITION.grid).toMatchObject({
-      theme: 'adaptiveMaterial',
-      rowHeaders: false,
-    });
-    expect(
-      PROFESSIONAL_SERVICES_INDUSTRY_DEFINITION.columns.map(({ prop }) => prop),
-    ).toEqual(['clientName', 'name', 'owner']);
-    const riskTask = PROFESSIONAL_SERVICES_TASKS.find(
-      ({ id }) => id === 'orion-uat-readiness',
-    )!;
-    const engagement = PROFESSIONAL_SERVICES_TASKS.find(
-      ({ id }) => id === 'orion',
-    )!;
-    for (const column of PROFESSIONAL_SERVICES_INDUSTRY_DEFINITION.columns) {
-      expect(
-        column.cellProperties?.({ model: riskTask } as never),
-      ).toMatchObject({
-        class: {
-          'psa-grid-cell': true,
-          'psa-grid-cell--risk': true,
-          'psa-grid-cell--orion': true,
-        },
-      });
-      expect(
-        column.cellProperties?.({ model: engagement } as never),
-      ).toMatchObject({ class: { 'psa-grid-cell--engagement-group': true } });
-    }
   });
 });

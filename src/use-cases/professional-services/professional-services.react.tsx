@@ -1,120 +1,203 @@
-import '@revolist/ui/styles.css';
-import { ButtonControl as UiButton } from '@revolist/ui/react-control';
-import '../shared/industry-use-case.scss';
-import './professional-services.presentation.scss';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { RevoGrid } from '@revolist/react-datagrid';
+import { Legend, SegmentedSwitch } from '@revolist/ui/react';
+import { ButtonControl } from '@revolist/ui/react-control';
+import '@revolist/ui/styles.css';
+import './professional-services.presentation.scss';
 import { currentTheme, observeCurrentTheme } from '../../theme';
-import { PROFESSIONAL_SERVICES_INDUSTRY_DEFINITION as definition } from './professional-services.data';
-import { createIndustryGanttConfig } from '../shared/industry-use-case.types';
 import {
-  industryGridClass,
-  industryGridTheme,
-  industryPlugins,
-  industryShellClass,
-} from '../shared/industry-use-case.shared';
+  createCapacity,
+  firstSelection,
+  readCapacity,
+  resourceLegend,
+  resourceRange,
+  resourceSubtitle,
+  type ResourceSelection,
+} from './professional-services.capacity';
+import { DeliveryCapacity } from './professional-services.capacity.react';
+import {
+  PROFESSIONAL_SERVICES_TASKS as tasks,
+  PROFESSIONAL_SERVICES_BASELINES as baselines,
+  PROFESSIONAL_SERVICES_DEPENDENCIES as dependencies,
+  PROFESSIONAL_SERVICES_RESOURCES as resources,
+  PROFESSIONAL_SERVICES_ASSIGNMENTS as assignments,
+  PROFESSIONAL_SERVICES_CALENDARS as calendars,
+  REPORT_DATE,
+} from './professional-services.data';
+import {
+  applyScheduleOverlays,
+  columns,
+  gridClass,
+  plugins,
+  showReportDate,
+  taskLegend,
+  taskSubtitle,
+  title,
+  viewOptions,
+  zoomOptions,
+  zoomSchedule,
+  type DeliveryView,
+  type DeliveryZoom,
+} from './professional-services.schedule';
 
-const EnterpriseRevoGrid = RevoGrid as React.ComponentType<any>;
+const EnterpriseGrid = RevoGrid as React.ComponentType<
+  React.ComponentProps<typeof RevoGrid> & {
+    ganttDependencies: typeof dependencies;
+    ganttCalendars: typeof calendars;
+    ganttResources: typeof resources;
+    ganttAssignments: typeof assignments;
+    ganttBaselines: typeof baselines;
+  }
+>;
 
 export default function ProfessionalServicesGanttDemo() {
+  const grid = useRef<HTMLRevoGridElement>(null);
   const [dark, setDark] = useState(() => currentTheme().isDark());
-  const [showBaseline, setShowBaseline] = useState(false);
-  const [showCriticalPath, setShowCriticalPath] = useState(true);
-  const plugins = useMemo(() => industryPlugins(), []);
-  const columns = useMemo(() => [...definition.columns], []);
-  const source = useMemo(() => [...definition.tasks], []);
-  const dependencies = useMemo(() => [...definition.dependencies], []);
-  const calendars = useMemo(() => [...definition.calendars], []);
-  const resources = useMemo(() => [...definition.resources], []);
-  const assignments = useMemo(() => [...definition.assignments], []);
-  const baselines = useMemo(() => [...definition.baselines], []);
-  const gantt = useMemo(
-    () => createIndustryGanttConfig(definition, showBaseline, showCriticalPath),
-    [showBaseline, showCriticalPath],
-  );
-
+  const [view, setView] = useState<DeliveryView>('tasks');
+  const [zoom, setZoom] = useState<DeliveryZoom>('week');
+  const [baseline, setBaseline] = useState(true);
+  const [criticalPath, setCriticalPath] = useState(true);
+  const [selected, setSelected] = useState<ResourceSelection>(firstSelection);
+  const [capacity, setCapacity] = useState(() => createCapacity());
+  const source = useMemo(() => tasks.map((task) => ({ ...task })), []);
+  const resourcesVisible = view === 'resources';
   useEffect(() => observeCurrentTheme(setDark), []);
+  useEffect(() => {
+    applyScheduleOverlays(grid.current, baseline, criticalPath);
+  }, [baseline, criticalPath]);
+
+  async function changeView(next: string | number) {
+    setView(next as DeliveryView);
+    if (next === 'resources') setCapacity(await readCapacity(grid.current));
+  }
+
+  function changeZoom(next: string | number) {
+    const level = next as DeliveryZoom;
+    setZoom(level);
+    void zoomSchedule(grid.current, level);
+  }
+
+  function today() {
+    if (resourcesVisible) setSelected({ ...selected, date: REPORT_DATE });
+    else void showReportDate(grid.current);
+  }
+
+  function openConflict() {
+    setSelected(firstSelection);
+    void changeView('resources');
+  }
 
   return (
     <section
-      className={industryShellClass(dark, definition.id)}
-      aria-label={`${definition.productLabel} ${definition.title}`}
+      className={dark ? 'helio helio--dark' : 'helio'}
+      aria-label={title}
     >
-      <header className="industry-gantt-header">
-        <div className="industry-gantt-identity">
-          <span className="industry-gantt-mark">{definition.mark}</span>
-          <div>
-            <div className="industry-gantt-product">
-              {definition.productLabel}
-            </div>
-            <h1 className="industry-gantt-title">{definition.title}</h1>
-            <p className="industry-gantt-subtitle">{definition.subtitle}</p>
-          </div>
-        </div>
-        <div className="industry-gantt-metrics">
-          {definition.metrics.map((metric) => (
-            <div
-              key={metric.label}
-              className={`industry-gantt-metric industry-gantt-metric--${metric.tone ?? 'default'}`}
-            >
-              <strong className="industry-gantt-metric__value">
-                {metric.value}
-              </strong>
-              <span className="industry-gantt-metric__label">
-                {metric.label}
-              </span>
-            </div>
-          ))}
-        </div>
-        <div className="industry-gantt-sync">
-          <span className="industry-gantt-sync__dot" />
-          {definition.updatedLabel}
-        </div>
+      <header className="helio-header">
+        <h1>{title}</h1>
+        <p>{resourcesVisible ? resourceSubtitle : taskSubtitle}</p>
       </header>
-      <div className="industry-gantt-toolbar">
-        <span className="industry-gantt-toolbar__label">
-          {definition.scheduleLabel}
-        </span>
-        <span className="industry-gantt-toolbar__legend">
-          {definition.riskLegendLabel}
-        </span>
-        <UiButton
-          type="button"
-          className={'rv-choice-chip ' + 'industry-gantt-toggle'}
-          aria-pressed={showBaseline}
-          onClick={() => setShowBaseline((value) => !value)}
+      <div className="helio-card">
+        <div
+          className="helio-toolbar"
+          role="toolbar"
+          aria-label={resourcesVisible ? 'Resource tools' : 'Gantt tools'}
         >
-          Baseline
-        </UiButton>
-        <UiButton
-          type="button"
-          className={'rv-choice-chip ' + 'industry-gantt-toggle'}
-          aria-pressed={showCriticalPath}
-          onClick={() => setShowCriticalPath((value) => !value)}
+          <SegmentedSwitch
+            value={view}
+            options={[...viewOptions]}
+            ariaLabel="View"
+            role="tablist"
+            onChange={changeView}
+          />
+          {resourcesVisible ? (
+            <span className="helio-range">{resourceRange}</span>
+          ) : (
+            <SegmentedSwitch
+              value={zoom}
+              options={[...zoomOptions]}
+              ariaLabel="Timeline scale"
+              role="radiogroup"
+              onChange={changeZoom}
+            />
+          )}
+          <ButtonControl type="button" onClick={today}>
+            Today
+          </ButtonControl>
+          {resourcesVisible ? (
+            <Legend
+              label="Resource capacity"
+              className="helio-tools"
+              items={resourceLegend}
+            />
+          ) : (
+            <div className="helio-tools">
+              <ButtonControl
+                type="button"
+                className="rv-btn-ghost"
+                onClick={openConflict}
+              >
+                <i className="helio-swatch helio-swatch--conflict" />1 capacity
+                conflict
+              </ButtonControl>
+              <ButtonControl
+                type="button"
+                aria-pressed={baseline}
+                onClick={() => setBaseline(!baseline)}
+              >
+                <i className="helio-swatch helio-swatch--baseline" />
+                Baseline
+              </ButtonControl>
+              <ButtonControl
+                type="button"
+                aria-pressed={criticalPath}
+                onClick={() => setCriticalPath(!criticalPath)}
+              >
+                <i className="helio-swatch helio-swatch--critical" />
+                Critical path
+              </ButtonControl>
+            </div>
+          )}
+        </div>
+        <div
+          hidden={resourcesVisible}
+          className="helio-task-panel"
+          aria-label="Gantt chart"
         >
-          Critical path
-        </UiButton>
+          <EnterpriseGrid
+            ref={grid}
+            className={gridClass}
+            data-scale={zoom}
+            theme={dark ? 'darkCompact' : 'compact'}
+            hideAttribution
+            range
+            resize
+            rowClass="deliveryRowClass"
+            plugins={plugins}
+            columns={columns}
+            source={source}
+            ganttDependencies={dependencies}
+            ganttCalendars={calendars}
+            ganttResources={resources}
+            ganttAssignments={assignments}
+            ganttBaselines={baselines}
+          />
+          <footer className="helio-footer">
+            <Legend label="Schedule legend" items={taskLegend} />
+            <span>
+              {source.length} tasks · {dependencies.length} dependencies ·
+              working calendar Mon–Fri
+            </span>
+          </footer>
+        </div>
+        {resourcesVisible && (
+          <DeliveryCapacity
+            dark={dark}
+            capacity={capacity}
+            selected={selected}
+            onSelect={setSelected}
+          />
+        )}
       </div>
-      <EnterpriseRevoGrid
-        className={industryGridClass(definition)}
-        theme={industryGridTheme(definition, dark)}
-        hideAttribution
-        readonly={false}
-        range
-        resize
-        rowSize={definition.grid?.rowSize ?? 34}
-        rowHeaders={definition.grid?.rowHeaders ?? false}
-        autoSizeColumn={false}
-        plugins={plugins}
-        columns={columns}
-        source={source}
-        gantt={gantt}
-        ganttDependencies={dependencies}
-        ganttCalendars={calendars}
-        ganttResources={resources}
-        ganttAssignments={assignments}
-        ganttBaselines={baselines}
-      />
     </section>
   );
 }
