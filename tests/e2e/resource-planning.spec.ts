@@ -107,3 +107,41 @@ test('explores and levels the resource schedule', async ({ page }) => {
     heatmap.getByTitle('14 h booked of 8 h capacity').first(),
   ).toHaveText('175%');
 });
+
+test('keeps booking colors visible when a resource row is selected', async ({
+  page,
+}) => {
+  await page.goto('/?use-case=industry-resource-planning');
+  const heatmap = page.getByLabel('Resource capacity heatmap');
+
+  for (const [resource, id, cells] of [
+    ['Julian Park', 'qa-lead', ['Mon 28', 'Sat 3', 'Tue 6']],
+    ['Test Lab A', 'test-lab-a', ['Mon 28']],
+  ] as const) {
+    const bookings = cells.map((day) =>
+      heatmap.getByRole('gridcell', {
+        name: new RegExp(`^${resource}, ${day},`),
+      }),
+    );
+    for (const booking of bookings) await expect(booking).toBeVisible();
+
+    const backgrounds = await Promise.all(
+      bookings.map((booking) =>
+        booking.evaluate((cell) => getComputedStyle(cell).backgroundColor),
+      ),
+    );
+    await heatmap
+      .getByRole('gridcell', { name: new RegExp(`^${resource} `) })
+      .click();
+    await expect
+      .poll(() =>
+        heatmap
+          .locator('revo-grid')
+          .evaluate(async (grid) => (await grid.getFocused())?.model?.id),
+      )
+      .toBe(id);
+    for (const [index, booking] of bookings.entries()) {
+      await expect(booking).toHaveCSS('background-color', backgrounds[index]);
+    }
+  }
+});

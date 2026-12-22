@@ -222,21 +222,26 @@
 
 .pace-capacity .pace-bucket-cell {
   padding: 0;
+  background-color: var(--pace-load-background, transparent);
+  --revo-grid-focused-bg: var(
+    --pace-load-background,
+    var(--rg-theme-focused-bg)
+  );
 }
 
 .pace-bucket-cell.pace-load--closed {
-  background: var(--pace-closed);
+  --pace-load-background: var(--pace-closed);
 }
 .pace-bucket-cell.pace-load--part {
-  background: var(--pace-part);
+  --pace-load-background: var(--pace-part);
   color: var(--pace-part-text);
 }
 .pace-bucket-cell.pace-load--full {
-  background: var(--pace-full);
+  --pace-load-background: var(--pace-full);
   color: #fff;
 }
 .pace-bucket-cell.pace-load--over {
-  background: var(--pace-over);
+  --pace-load-background: var(--pace-over);
   color: #fff;
 }
 .pace-load-alert {
@@ -244,14 +249,14 @@
 }
 
 .pace-capacity .pace-load--total {
-  background: var(--pace-total);
+  --pace-load-background: var(--pace-total);
   color: var(--pace-muted);
 
   &.pace-load--over {
     color: var(--pace-alert);
   }
   &.pace-load--closed {
-    background: var(--pace-closed);
+    --pace-load-background: var(--pace-closed);
   }
 }
 
