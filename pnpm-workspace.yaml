@@ -6,9 +6,9 @@ overrides:
 
 minimumReleaseAgeExclude:
   - '@revolist/revogrid-column-date@3.1.0'
-  - '@revolist/gantt-trial@4.13.2'
-  - '@revolist/rv-pro-trial@4.13.2'
-  - '@revolist/ui@4.13.2'
+  - '@revolist/gantt-trial@4.13.4'
+  - '@revolist/rv-pro-trial@4.13.4'
+  - '@revolist/ui@4.13.4'
   - '@revolist/revogrid@4.31.5'
   - '@revolist/angular-datagrid@4.31.5'
   - '@revolist/react-datagrid@4.31.5'
